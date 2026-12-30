@@ -39,6 +39,7 @@ Teste para saber onde uma regra mora: *um mod sem magia usaria isto?* Se sim, é
 ## 1. Caminho
 
 - Entrar num caminho é um evento que o mod dispara: beber algo, fazer um rito, usar um item.
+- Exclusivo vale para os dois lados: quem está num caminho exclusivo não entra em outro, e quem está em outro não entra nele.
 - Sair **adormece** o caminho, não apaga. Níveis, nós aprendidos e registros continuam salvos; nada funciona até voltar.
 - O mod diz se o caminho convive com outros. O padrão é conviver: dois mods com jAPI funcionam no mesmo jogador.
 - Cada caminho tem barra, árvores e reservas próprias. Uma tecla troca o caminho mostrado. Um caminho só aparece se o jogador está nele.
@@ -47,6 +48,8 @@ Teste para saber onde uma regra mora: *um mod sem magia usaria isto?* Se sim, é
 
 - Cada maestria tem nível, experiência e um **teto por posição**. O mod escolhe quantas posições existem e o teto de cada uma. Sem posições, há um teto só.
 - **Nível guardado** é o que o jogador ganhou. **Nível ativo** é o menor entre o guardado e o teto. Só o ativo conta para regras.
+- No teto, a maestria para de juntar experiência. Ela volta a crescer quando o teto subir.
+- Uma maestria pertence a um caminho só.
 - Baixar de posição não apaga nada. O que pede mais que o nível ativo fica **lacrado** e volta quando o teto subir.
 - Trocar posições tem um custo e um lugar, definidos pelo mod.
 - Se a troca deixar mais pontos preparados do que o novo teto permite, a jAPI recolhe os nós mais altos primeiro, até caber.
@@ -55,7 +58,7 @@ Teste para saber onde uma regra mora: *um mod sem magia usaria isto?* Se sim, é
 
 - O mod avisa: "o jogador fez X, vale N". A jAPI aplica as regras.
 - **Repetição:** a mesma fonte, repetida em seguida, rende menos. O mod define a queda, o mínimo e quanto tempo leva para voltar ao normal.
-- **Limite por período:** uma fonte pode render só até certo valor por dia de Minecraft.
+- **Limite por período:** uma fonte pode render só até certo valor por dia de Minecraft. Dormir começa outro dia.
 - A curva de nível vem por lista ou por fórmula. Bônus fixos ("começa no nível 2") passam pela mesma porta.
 
 ## 3. Pontos: aprender não é preparar
@@ -258,6 +261,34 @@ O poder dele:
 }
 ```
 
+O caminho e uma maestria (**já funcionam**):
+
+```json
+{ "masteries": ["magi:magic", "magi:potions", "magi:transmutation"], "exclusive": false }
+```
+
+```json
+{
+  "caps": [20, 14, 7],
+  "start_level": 1,
+  "curve": { "base": 100, "growth": 1.15, "add": 0 },
+  "repeat": { "drop": 0.2, "minimum": 0.1, "recover": 1200 },
+  "sources": {
+    "magi:cast": { "amount": 5, "per_day": 200 }
+  }
+}
+```
+
+| Campo da maestria | O que diz | Se faltar |
+|---|---|---|
+| `caps` ou `cap` | Um teto para cada posição, ou um só | Erro: um dos dois é obrigatório |
+| `start_level` | O nível de quem acaba de entrar | 1 |
+| `curve` | Fórmula `base × growth^passo + add × passo` (passo 0 é do nível 1 para o 2), ou uma lista como `[100, 150, 250]`, em que o último valor se repete | Erro |
+| `repeat` | `drop`: quanto cada uso tira do próximo. `minimum`: o mínimo que ele vale. `recover`: ticks para voltar do mínimo ao normal | Não cansa |
+| `sources` | Quanto cada fonte vale (`amount`), o limite por dia (`per_day`) e, se quiser, um `repeat` só dela | A fonte segue o `repeat` da maestria, e o mod diz o valor |
+
+Os nomes vêm do arquivo de idioma: `path.<mod>.<nome>` e `mastery.<mod>.<nome>`.
+
 Em Java, o mod registra `magi:shrink` e recebe quem usou, o nível ativo e os `values`, já com os modificadores. Tempos em ticks: 20 por segundo.
 
 **Avisos que o mod pode escutar:** entrou ou saiu do caminho, subiu de nível, aprendeu, preparou, recolheu, vai usar um poder (pode cancelar), usou, reserva acabou ou encheu, mudou de forma, página cheia, humor de um lugar mudou.
@@ -306,7 +337,7 @@ Para garantir que nada ficou preso ao Magi, a jAPI é testada também com um mod
 
 ## Ordem para construir
 
-1. Caminho, maestria, nível, experiência, salvar e sincronizar.
+1. **Pronta.** Caminho, maestria, nível, experiência, salvar e sincronizar.
 2. Reservas, custos, esperas e modificadores.
 3. Nós, pontos, aprender, preparar e recolher.
 4. Peças de tela por arquivo, poderes instantâneos e contínuos, barra e atalhos. **O mod ferreiro já roda aqui.**
