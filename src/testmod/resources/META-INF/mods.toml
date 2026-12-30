@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "japi_test"
+version = "1"
+displayName = "jAPI tests"
+
+[[dependencies.japi_test]]
+modId = "japi"
+mandatory = true
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

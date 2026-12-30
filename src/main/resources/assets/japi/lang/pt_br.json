@@ -1,0 +1,21 @@
+{
+  "commands.japi.bad_id": "\"%s\" não é um identificador como mod:nome",
+  "commands.japi.entered": "%s entrou no caminho %s",
+  "commands.japi.info.mastery": "%s: nível %s de %s (ganho: %s), experiência %s de %s",
+  "commands.japi.info.none": "%s não está em nenhum caminho",
+  "commands.japi.info.path": "%s, caminho %s:",
+  "commands.japi.left": "%s saiu do caminho %s; os níveis continuam salvos",
+  "commands.japi.level": "%s agora tem %s no nível %s, e vale o nível %s",
+  "commands.japi.not_in_path": "O jogador não está no caminho desta maestria",
+  "commands.japi.path.already_in": "O jogador já está neste caminho",
+  "commands.japi.path.canceled": "Outro mod não permitiu",
+  "commands.japi.path.conflict": "Este caminho não convive com outro em que o jogador está",
+  "commands.japi.path.not_in": "O jogador não está neste caminho",
+  "commands.japi.path.unknown_path": "Nenhum pacote de dados tem este caminho",
+  "commands.japi.path.wrong_order": "A ordem precisa ter cada maestria do caminho uma vez",
+  "commands.japi.reordered": "%s mudou a ordem do caminho %s",
+  "commands.japi.xp.at_cap": "%s não ganhou nada: %s está no nível mais alto desta posição",
+  "commands.japi.xp.day_limit": "%s não ganhou nada: esta fonte de %s já rendeu tudo por hoje",
+  "commands.japi.xp.given": "%s ganhou experiência de %s: %s (nível %s)",
+  "commands.japi.xp.worth_nothing": "%s não ganhou nada: esta fonte de %s não vale nada agora"
+}

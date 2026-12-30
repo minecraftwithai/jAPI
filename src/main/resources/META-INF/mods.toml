@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "japi"
+version = "${mod_version}"
+displayName = "jAPI"
+authors = "minecraftwithai"
+displayURL = "https://github.com/minecraftwithai/jAPI"
+description = '''
+A library for mods where the character becomes something, levels up and earns powers.
+By itself it does not change the game.
+'''
+
+[[dependencies.japi]]
+modId = "forge"
+mandatory = true
+versionRange = "[47.4.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.japi]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"

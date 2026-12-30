@@ -1,0 +1,182 @@
+package io.github.minecraftwithai.japi.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import io.github.minecraftwithai.japi.JapiMod;
+import io.github.minecraftwithai.japi.api.ExperienceResult;
+import io.github.minecraftwithai.japi.api.MasteryView;
+import io.github.minecraftwithai.japi.api.PathResult;
+import io.github.minecraftwithai.japi.api.Progression;
+import io.github.minecraftwithai.japi.data.DefinitionLoader;
+import io.github.minecraftwithai.japi.data.MasteryDefinition;
+import io.github.minecraftwithai.japi.data.PathDefinition;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Supplier;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+
+/** {@code /japi}: looks at the progress of a player and changes it, for who runs the server and for tests. */
+public final class JapiCommand {
+    private static final ResourceLocation COMMAND_SOURCE = ResourceLocation.fromNamespaceAndPath(JapiMod.ID, "command");
+    private static final DynamicCommandExceptionType PATH_FAILED = new DynamicCommandExceptionType(result ->
+            Component.translatable("commands.japi.path." + ((PathResult) result).name().toLowerCase(Locale.ROOT)));
+    private static final SimpleCommandExceptionType NOT_IN_PATH =
+            new SimpleCommandExceptionType(Component.translatable("commands.japi.not_in_path"));
+    private static final DynamicCommandExceptionType BAD_ID =
+            new DynamicCommandExceptionType(text -> Component.translatable("commands.japi.bad_id", text));
+
+    private static final SuggestionProvider<CommandSourceStack> PATHS = (context, builder) ->
+            SharedSuggestionProvider.suggestResource(DefinitionLoader.current().paths().stream().map(PathDefinition::id), builder);
+    private static final SuggestionProvider<CommandSourceStack> MASTERIES = (context, builder) ->
+            SharedSuggestionProvider.suggestResource(DefinitionLoader.current().masteries().stream().map(MasteryDefinition::id), builder);
+
+    private JapiCommand() {
+    }
+
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("japi").requires(source -> source.hasPermission(2))
+                .then(Commands.literal("info").then(player()
+                        .executes(context -> info(context, target(context)))))
+                .then(Commands.literal("enter").then(player().then(id("path", PATHS)
+                        .executes(context -> enter(context, List.of()))
+                        .then(Commands.argument("order", StringArgumentType.greedyString())
+                                .executes(context -> enter(context, order(context)))))))
+                .then(Commands.literal("leave").then(player().then(id("path", PATHS).executes(JapiCommand::leave))))
+                .then(Commands.literal("order").then(player().then(id("path", PATHS)
+                        .then(Commands.argument("order", StringArgumentType.greedyString()).executes(JapiCommand::reorder)))))
+                .then(Commands.literal("level").then(player().then(id("mastery", MASTERIES)
+                        .then(Commands.argument("level", IntegerArgumentType.integer(0, MasteryDefinition.MAX_LEVEL))
+                                .executes(JapiCommand::level)))))
+                .then(Commands.literal("xp").then(player().then(id("mastery", MASTERIES)
+                        .then(Commands.argument("amount", DoubleArgumentType.doubleArg(0, 1e9))
+                                .executes(context -> experience(context, COMMAND_SOURCE))
+                                .then(Commands.argument("source", ResourceLocationArgument.id())
+                                        .executes(context -> experience(context, id(context, "source")))))))));
+    }
+
+    private static int info(CommandContext<CommandSourceStack> context, ServerPlayer player) {
+        List<ResourceLocation> paths = Progression.paths(player);
+        if (paths.isEmpty()) {
+            return tell(context, 0, () -> Component.translatable("commands.japi.info.none", player.getDisplayName()));
+        }
+        for (ResourceLocation path : paths) {
+            tell(context, 0, () -> Component.translatable("commands.japi.info.path", player.getDisplayName(), pathName(path)));
+            for (ResourceLocation mastery : Progression.order(player, path)) {
+                MasteryView view = Progression.mastery(player, mastery).orElseThrow();
+                tell(context, 0, () -> Component.translatable("commands.japi.info.mastery", masteryName(mastery),
+                        view.activeLevel(), view.cap(), view.storedLevel(), (long) view.experience(), (long) view.needed()));
+            }
+        }
+        return paths.size();
+    }
+
+    private static int enter(CommandContext<CommandSourceStack> context, List<ResourceLocation> order) throws CommandSyntaxException {
+        ServerPlayer player = target(context);
+        ResourceLocation path = id(context, "path");
+        check(Progression.enter(player, path, order));
+        return tell(context, 1, () -> Component.translatable("commands.japi.entered", player.getDisplayName(), pathName(path)));
+    }
+
+    private static int leave(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = target(context);
+        ResourceLocation path = id(context, "path");
+        check(Progression.leave(player, path));
+        return tell(context, 1, () -> Component.translatable("commands.japi.left", player.getDisplayName(), pathName(path)));
+    }
+
+    private static int reorder(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = target(context);
+        ResourceLocation path = id(context, "path");
+        check(Progression.reorder(player, path, order(context)));
+        return tell(context, 1, () -> Component.translatable("commands.japi.reordered", player.getDisplayName(), pathName(path)));
+    }
+
+    private static int level(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = target(context);
+        ResourceLocation mastery = id(context, "mastery");
+        if (!Progression.setLevel(player, mastery, IntegerArgumentType.getInteger(context, "level"))) {
+            throw NOT_IN_PATH.create();
+        }
+        MasteryView view = Progression.mastery(player, mastery).orElseThrow();
+        return tell(context, 1, () -> Component.translatable("commands.japi.level", player.getDisplayName(),
+                masteryName(mastery), view.storedLevel(), view.activeLevel()));
+    }
+
+    private static int experience(CommandContext<CommandSourceStack> context, ResourceLocation source) throws CommandSyntaxException {
+        ServerPlayer player = target(context);
+        ResourceLocation mastery = id(context, "mastery");
+        ExperienceResult result = Progression.giveExperience(player, mastery, source, DoubleArgumentType.getDouble(context, "amount"));
+        if (result.reason() == ExperienceResult.Reason.NOT_IN_PATH) {
+            throw NOT_IN_PATH.create();
+        }
+        String reason = result.reason().name().toLowerCase(Locale.ROOT);
+        return tell(context, (int) result.given(), () -> Component.translatable("commands.japi.xp." + reason,
+                player.getDisplayName(), masteryName(mastery), String.format(Locale.ROOT, "%.1f", result.given()), result.newLevel()));
+    }
+
+    // Pieces of the command
+
+    private static RequiredArgumentBuilder<CommandSourceStack, ?> player() {
+        return Commands.argument("player", EntityArgument.player());
+    }
+
+    private static RequiredArgumentBuilder<CommandSourceStack, ?> id(
+            String name, SuggestionProvider<CommandSourceStack> suggestions) {
+        return Commands.argument(name, ResourceLocationArgument.id()).suggests(suggestions);
+    }
+
+    private static ServerPlayer target(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        return EntityArgument.getPlayer(context, "player");
+    }
+
+    private static ResourceLocation id(CommandContext<CommandSourceStack> context, String name) {
+        return ResourceLocationArgument.getId(context, name);
+    }
+
+    private static List<ResourceLocation> order(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        List<ResourceLocation> order = new ArrayList<>();
+        for (String text : StringArgumentType.getString(context, "order").trim().split("[ ,]+")) {
+            ResourceLocation id = ResourceLocation.tryParse(text);
+            if (id == null) {
+                throw BAD_ID.create(text);
+            }
+            order.add(id);
+        }
+        return order;
+    }
+
+    private static void check(PathResult result) throws CommandSyntaxException {
+        if (!result.done()) {
+            throw PATH_FAILED.create(result);
+        }
+    }
+
+    private static Component pathName(ResourceLocation id) {
+        return DefinitionLoader.current().path(id).map(PathDefinition::name).orElseGet(() -> Component.literal(id.toString()));
+    }
+
+    private static Component masteryName(ResourceLocation id) {
+        return DefinitionLoader.current().mastery(id).map(MasteryDefinition::name).orElseGet(() -> Component.literal(id.toString()));
+    }
+
+    private static int tell(CommandContext<CommandSourceStack> context, int result, Supplier<Component> message) {
+        context.getSource().sendSuccess(message, result > 0);
+        return result;
+    }
+}
