@@ -142,7 +142,7 @@ public final class PlayerNodes {
         changed = true;
     }
 
-    public NodeResult prepare(Definitions definitions, NodeDefinition node) {
+    public NodeResult canPrepare(Definitions definitions, NodeDefinition node) {
         PathDefinition path = definitions.pathOf(node.mastery()).orElseThrow();
         if (!isAwake(definitions, node)) {
             return NodeResult.NOT_IN_PATH;
@@ -166,9 +166,16 @@ public final class PlayerNodes {
                 && usedSlots(definitions, path) + node.slots() > path.slots().getAsInt()) {
             return NodeResult.NO_SLOT;
         }
-        prepared.add(node.id());
-        changed = true;
         return NodeResult.DONE;
+    }
+
+    public NodeResult prepare(Definitions definitions, NodeDefinition node) {
+        NodeResult result = canPrepare(definitions, node);
+        if (result.done()) {
+            prepared.add(node.id());
+            changed = true;
+        }
+        return result;
     }
 
     /** What the player may still collect today. */

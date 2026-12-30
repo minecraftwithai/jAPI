@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -15,9 +16,11 @@ import net.minecraft.resources.ResourceLocation;
  * @param startLevel the level of who has just entered the path
  * @param points     how many points each active level gives
  * @param unlisted   the rule of a source that is not in {@code sources}
+ * @param icon       of its tab in the tree
  */
 public record MasteryDefinition(ResourceLocation id, List<Integer> caps, int startLevel, int points, LevelCurve curve,
-                                Map<ResourceLocation, SourceRule> sources, SourceRule unlisted) {
+                                Map<ResourceLocation, SourceRule> sources, SourceRule unlisted,
+                                Optional<Icon> icon) {
     public static final int MAX_LEVEL = 1000;
 
     public static MasteryDefinition read(ResourceLocation id, JsonElement json) throws DataException {
@@ -38,9 +41,10 @@ public record MasteryDefinition(ResourceLocation id, List<Integer> caps, int sta
                 sources.put(source.getKey(), SourceRule.read(source.getValue(), repeat));
             }
         }
+        Optional<Icon> icon = Icon.read(fields);
         fields.end();
         return new MasteryDefinition(id, caps, start, points, curve, Map.copyOf(sources),
-                new SourceRule(0, Double.POSITIVE_INFINITY, repeat));
+                new SourceRule(0, Double.POSITIVE_INFINITY, repeat), icon);
     }
 
     /** The highest level in a position. The first position is 0. */

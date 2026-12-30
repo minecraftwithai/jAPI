@@ -10,6 +10,7 @@ O projeto inteiro está em [jAPI.md](jAPI.md). O primeiro mod a usá-la é o [Ma
 - **Etapa 2:** reservas (como mana e calor), custos, esperas, combate e modificadores.
 - **Etapa 3:** nós da árvore, pontos, aprender com catalisador, preparar e recolher.
 - **Etapa 4:** poderes (instantâneo, contínuo e liga e desliga), barra na tela e atalhos.
+- **Etapa 5:** tela da árvore e efeitos de partícula por arquivo.
 
 Tudo fica salvo no jogador e chega ao cliente.
 
@@ -48,7 +49,22 @@ Um poder que dura implementa `PowerType` com `start`, `tick` e `stop`.
 
 A barra aparece sozinha quando há um caminho. **R** usa, as **setas para cima e para baixo** escolhem e a **seta para a direita** troca de caminho; tudo muda nos controles do jogo. Para dar a sua cara, o mod aponta `bar` do caminho para um arquivo dele em `assets/<mod>/gui_screens/` (seção 16 do [jAPI.md](jAPI.md)).
 
-Onde se pode aprender, preparar ou recolher (um altar, por exemplo) é o mod quem decide: ele chama `Nodes` dali.
+A tecla **K** mostra a árvore. Onde se pode aprender, preparar ou recolher (um altar, por exemplo) é o mod quem decide: ele abre a árvore dali.
+
+```java
+Trees.openToChange(player, WIZARD, Trees.near(player, altarPos)); // vale enquanto o jogador estiver perto
+Trees.openToRead(player, WIZARD);
+```
+
+Com `"tree_anywhere": true` no arquivo do caminho, a tecla já abre para mudar. A cara da tela vem dos campos `tree` e `tree_details`; os nomes dos elementos estão na seção 16 do [jAPI.md](jAPI.md).
+
+Um efeito de partícula são arquivos em `particle_motion/`, `particles/` e `textures/particle/`, como o texture-gen os exporta. Nada para registrar:
+
+```java
+Effects.play(level, SPARK, pos);                   // uma vez, para quem está perto
+Effects.follow(player, AURA, 100);                 // 5 segundos, aonde ele for
+use.hit(target);                                   // o "hit" do arquivo do poder
+```
 
 Um item, armadura ou passiva muda números respondendo a um aviso. A jAPI pergunta de novo a cada uso, então tirar o item acaba com o efeito na hora:
 
@@ -79,6 +95,8 @@ Para quem tem permissão de operador:
 /japi bar <jogador> <nó> <lugar>
 /japi reserve <jogador> <reserva> <valor> [chave]
 /japi ready <jogador>            (acaba com as esperas)
+/japi tree <jogador> <caminho>   (abre a árvore para mudar, de qualquer lugar)
+/japi effect <efeito> [ticks]    (toca um efeito onde o comando está)
 ```
 
 `node learn` segue as regras e gasta o catalisador; `node give` ensina de presente.
@@ -94,4 +112,4 @@ Precisa do **Java 17** (em `JAVA_HOME`).
 | `./gradlew runClientSelfTest` | Abre o jogo, joga sozinho e fecha. O log termina com `SELF TEST PASSED` |
 | `./gradlew runClient` | Abre o jogo com a jAPI e o mod de teste (um mago e um ferreiro) |
 
-Os desenhos simples da barra vêm dos arquivos em `art/`, feitos com o [texture-gen](https://github.com/minecraftwithai/texture-gen).
+Os desenhos simples da barra e da árvore vêm dos arquivos em `art/`, feitos com o [texture-gen](https://github.com/minecraftwithai/texture-gen).

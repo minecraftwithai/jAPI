@@ -1,7 +1,7 @@
 {
   "format": 1,
   "sheet": [
-    128,
+    256,
     128
   ],
   "pieces": {
@@ -86,8 +86,8 @@
       ],
       "at": {
         "normal": [
-          0,
-          25
+          118,
+          0
         ]
       }
     },
@@ -98,12 +98,12 @@
       ],
       "at": {
         "normal": [
-          17,
-          25
+          135,
+          0
         ],
         "full": [
-          30,
-          25
+          148,
+          0
         ]
       },
       "stretch": {
@@ -124,12 +124,12 @@
       ],
       "at": {
         "normal": [
-          43,
-          25
+          161,
+          0
         ],
         "full": [
-          56,
-          25
+          174,
+          0
         ]
       },
       "stretch": {
@@ -142,6 +142,183 @@
         ]
       },
       "fill": "right"
+    },
+    "window": {
+      "size": [
+        40,
+        44
+      ],
+      "at": {
+        "normal": [
+          187,
+          0
+        ]
+      },
+      "stretch": {
+        "type": "nine_slice",
+        "border": [
+          10,
+          18,
+          10,
+          9
+        ]
+      }
+    },
+    "background": {
+      "size": [
+        16,
+        16
+      ],
+      "at": {
+        "normal": [
+          228,
+          0
+        ]
+      },
+      "stretch": {
+        "type": "tile",
+        "border": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "tab": {
+      "size": [
+        28,
+        32
+      ],
+      "at": {
+        "normal": [
+          0,
+          45
+        ],
+        "selected": [
+          29,
+          45
+        ]
+      }
+    },
+    "node": {
+      "size": [
+        26,
+        26
+      ],
+      "at": {
+        "normal": [
+          58,
+          45
+        ],
+        "open": [
+          85,
+          45
+        ],
+        "learned": [
+          112,
+          45
+        ],
+        "prepared": [
+          139,
+          45
+        ]
+      }
+    },
+    "title": {
+      "size": [
+        30,
+        26
+      ],
+      "at": {
+        "normal": [
+          166,
+          45
+        ],
+        "open": [
+          197,
+          45
+        ],
+        "learned": [
+          0,
+          78
+        ],
+        "prepared": [
+          31,
+          78
+        ]
+      },
+      "stretch": {
+        "type": "nine_slice",
+        "border": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    "details": {
+      "size": [
+        24,
+        24
+      ],
+      "at": {
+        "normal": [
+          62,
+          78
+        ]
+      },
+      "stretch": {
+        "type": "nine_slice",
+        "border": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    "button": {
+      "size": [
+        24,
+        20
+      ],
+      "at": {
+        "normal": [
+          87,
+          78
+        ],
+        "hover": [
+          112,
+          78
+        ],
+        "disabled": [
+          137,
+          78
+        ]
+      },
+      "stretch": {
+        "type": "nine_slice",
+        "border": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    "point": {
+      "size": [
+        9,
+        9
+      ],
+      "at": {
+        "normal": [
+          162,
+          78
+        ]
+      }
     }
   }
 }

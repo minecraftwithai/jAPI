@@ -97,9 +97,10 @@ Cada maestria tem uma árvore. A linha liga um nó ao que ele exige antes.
 
 - O clique abre o texto: nome, nível, pontos, custo de uso, catalisador e o que faz. O que falta aparece em vermelho.
 - Cada estado também tem uma moldura diferente, para não depender só da cor.
-- A posição do nó pode ser escrita pelo mod ou calculada pelo nível.
-- A tela rola e aproxima. Uma aba para cada maestria do caminho.
-- O mod diz onde a árvore abre para **mudar** (um bloco, um item ou sempre). Fora dali, ela abre só para ler.
+- A posição do nó pode ser escrita pelo mod, no arquivo da tela, ou calculada: quem vem depois fica à direita do que exige, no meio dos seus ramos.
+- A tela rola (arrastar) e aproxima (roda do mouse). Uma aba para cada maestria do caminho.
+- O botão do texto aprende, completa um nó fraco, prepara ou recolhe, conforme o estado.
+- O mod diz onde a árvore abre para **mudar** (um bloco, um item ou sempre). Fora dali, ela abre só para ler. O servidor confere o lugar de novo a cada pedido.
 
 ## 5. Poderes
 
@@ -143,6 +144,7 @@ Um poder tem ícone, custo, espera, requisitos e um efeito. Os jeitos de dispara
 | Usar o poder escolhido (segurar, se for contínuo) | R |
 | Poder anterior e próximo | Setas para cima e para baixo |
 | Mostrar outro caminho | Seta para a direita |
+| Ver a árvore do caminho | K |
 | Usar direto o lugar de 1 a 9 | Sem tecla: o jogador escolhe |
 
 ## 7. Reservas
@@ -279,6 +281,7 @@ Um nó (**já funciona**):
 | `requires` | Os nós que precisam ser aprendidos antes, do mesmo caminho. O de `upgrades` já conta | Nenhum |
 | `catalyst` | O que some ao aprender | Aprender é de graça |
 | `weak` | O catalisador menor (`catalyst`) e por quanto ele multiplica `strength`, `range` ou `duration` | Não há versão fraca |
+| `icon` | Uma peça ou um item, como no poder | O ícone do poder |
 | `discovery` | `none`: todos veem. `needed`: aparece lacrado, sem o texto. `secret`: nem aparece | `none` |
 
 O catalisador é um item, uma lista de itens que vão juntos, ou `any`, com as opções:
@@ -298,7 +301,8 @@ O poder dele (**já funciona**):
   "cost": { "magi:mana": 25 },
   "cooldown": 100,
   "values": { "scale": 0.5, "duration": { "1": 600, "10": 900 } },
-  "icon": "magi:magic_icons/shrink"
+  "icon": "magi:magic_icons/shrink",
+  "effects": { "start": "magi:spark" }
 }
 ```
 
@@ -314,8 +318,9 @@ O poder dele (**já funciona**):
 | `values` | Os números do efeito. Um só, ou um por faixa de nível: `{ "1": 4, "8": 6 }` | O mod usa o padrão dele |
 | `icon` | Uma peça, `"mod:folha/peça"`, ou `{ "item": "mod:nome" }` | Um ponto de interrogação |
 | `griefing` | `true` se estraga o mundo: é recusado onde a regra não deixa | `false` |
+| `effects` | Os efeitos de partícula: `start` (ao começar), `during` (enquanto dura; só para os que duram) e `hit` (quando o mod avisa que acertou, com `use.hit`) | Nenhum |
 
-Os valores `strength`, `range` e `duration` já chegam ao mod com os modificadores e com a redução da versão fraca. O efeito de partícula (`effects`) chega na etapa 5.
+Os valores `strength`, `range` e `duration` já chegam ao mod com os modificadores e com a redução da versão fraca.
 
 O caminho e uma maestria (**já funcionam**):
 
@@ -332,6 +337,9 @@ O caminho e uma maestria (**já funcionam**):
 | `combat_seconds` | O tempo de combate de quem está nele | O da configuração do servidor |
 | `bar` | O arquivo de tela da barra, em `gui_screens` | A barra simples da jAPI |
 | `focus` | O item, ou lista `any`, que precisa estar na mão | Nenhum |
+| `tree` | O arquivo de tela da árvore | A árvore simples da jAPI |
+| `tree_details` | O arquivo de tela do texto de um nó | O texto simples da jAPI |
+| `tree_anywhere` | `true` se dá para mudar a árvore em qualquer lugar, pela tecla | `false`: a tecla só mostra |
 
 ```json
 {
@@ -353,6 +361,7 @@ O caminho e uma maestria (**já funcionam**):
 | `curve` | Fórmula `base × growth^passo + add × passo` (passo 0 é do nível 1 para o 2), ou uma lista como `[100, 150, 250]`, em que o último valor se repete | Erro |
 | `repeat` | `drop`: quanto cada uso tira do próximo. `minimum`: o mínimo que ele vale. `recover`: ticks para voltar do mínimo ao normal | Não cansa |
 | `sources` | Quanto cada fonte vale (`amount`), o limite por dia (`per_day`) e, se quiser, um `repeat` só dela | A fonte segue o `repeat` da maestria, e o mod diz o valor |
+| `icon` | O ícone da aba na árvore: uma peça ou um item, como no poder | O que estiver no arquivo da tela |
 
 Uma reserva (**já funciona**):
 
@@ -396,7 +405,7 @@ Um número sozinho também serve: `"magi:mana": 25`. Em `per`, o mod informa o v
 
 Os nomes vêm do arquivo de idioma: `path.<mod>.<nome>`, `mastery.<mod>.<nome>`, `reserve.<mod>.<nome>` e `node.<mod>.<nome>`.
 
-O nome de um poder é o do nó que o ensina.
+O nome de um poder é o do nó que o ensina. O que o nó faz, para o texto da árvore, vai em `node.<mod>.<nome>.text`; se faltar, a linha some.
 
 Em Java, o mod registra `magi:shrink` (`PowerTypes.register`) e recebe quem usou, o nível ativo e os `values`, já com os modificadores. Tempos em ticks: 20 por segundo.
 
@@ -416,8 +425,10 @@ As ferramentas de arte entregam, junto das imagens, arquivos com números. O jog
 
 **Partículas**
 
-- O mod registra o nome da partícula e pede: "toque `magi:spark` aqui". Um poder também pode citar o efeito no próprio arquivo, em três momentos: ao começar, enquanto dura e ao acertar.
-- O servidor só diz qual efeito e onde. Quem anda com as partículas é o cliente.
+- **Já funciona.** O mod pede em Java: "toque `magi:spark` aqui" ou "siga este jogador por tantos ticks" (`Effects`). Um poder também cita o efeito no próprio arquivo, em três momentos: ao começar, enquanto dura e ao acertar.
+- Bastam os arquivos: `particle_motion/spark.json`, `particles/spark.json` e as imagens em `textures/particle`. O mod **não** registra a partícula no jogo.
+- O servidor só diz qual efeito e onde, para quem está a até 64 blocos. Quem anda com as partículas é o cliente.
+- A conta do movimento é a mesma da prévia do texture-gen, e um teste compara as duas. As partículas atravessam blocos.
 - A opção de partículas do jogador (todas, menos, mínimas) vale para todo efeito.
 - Raio contínuo, anel no chão e rastro de espada não são partículas: o mod os desenha em código.
 
@@ -440,9 +451,37 @@ Nomes que a jAPI preenche na barra (**já funciona**):
 | `reserve_1_bar`… | O mesmo, pela ordem do nome, para telas que não sabem o nome da reserva |
 
 - Todo lugar mostra ícone, espera e a marca de ligado: o que faltar no arquivo a jAPI desenha com as peças dela.
-- A placa que estica acompanha o tamanho do texto dentro dela.
+- Uma peça com nome terminado em `_plate` acompanha a largura do texto dentro dela.
 - Uma reserva de cada coisa (`keyed`) não aparece sozinha: o mod diz qual mostrar.
 - O mod preenche os elementos dele, ou muda os da jAPI, no aviso `FillScreenEvent`.
+
+Nomes que a jAPI preenche na árvore (**já funciona**):
+
+| Nome do elemento | O que mostra |
+|---|---|
+| `tab_magic` ou `tab_mastery_magic` | A aba da maestria `magic`, com os estados `normal` e `selected`. A peça dentro dela é o ícone |
+| `tab_1`, `tab_2`… e `tab_1_icon` | O mesmo, pela ordem das maestrias, para telas que não sabem o nome delas |
+| `background` | O fundo, e a parte da tela onde a árvore rola. Se a peça se repete, ela anda junto |
+| `node_smoke` | **Só diz onde** fica o nó `smoke`. O que não estiver no arquivo vai para baixo dos outros |
+| `icon_smoke` | O ícone, se nem o nó nem o poder tiverem um |
+| `title`, `level`, `node_points` | O nome, o nível ativo e os pontos livres da maestria aberta |
+| `experience_bar` | Quanto falta para o próximo nível |
+
+- As linhas são da jAPI, pelo que cada nó exige, com a cor do estado. Das linhas do arquivo ela só usa a cor da borda.
+- A moldura do nó é a peça `node` da folha do fundo, com os estados `normal`, `open`, `learned` e `prepared`.
+- O que não tem nome conhecido (moldura, enfeites) fica por cima da árvore.
+
+E no texto de um nó:
+
+| Nome do elemento | O que mostra |
+|---|---|
+| `details_title`, `details_node` | A faixa e a moldura, no estado do nó. O texto abre com `details_node` em cima do nó clicado |
+| `details_icon`, `detail_name`, `detail_level`, `detail_points` | O ícone, o nome, o nível e quantos pontos pede |
+| `detail_cost` ou `detail_mana` | O custo de uso: o primeiro, ou o da reserva `mana` |
+| `detail_text` | O que faz e, em vermelho, o que falta |
+| `catalyst`, `catalyst_name` | O item e o nome. O mouse em cima mostra todas as opções |
+| `learn`, `learn_text` | O botão, com os estados `normal`, `hover` e `disabled`. Some onde só dá para ler |
+| `details_body` | A placa do texto: cresce e encolhe com o que há dentro |
 
 **Regras dos três**
 
@@ -467,7 +506,7 @@ Para garantir que nada ficou preso ao Magi, a jAPI é testada também com um mod
 2. **Pronta.** Reservas, custos, esperas e modificadores.
 3. **Pronta.** Nós, pontos, aprender, preparar e recolher.
 4. **Pronta.** Peças de tela por arquivo, poderes instantâneos, contínuos e de ligar e desligar, barra e atalhos. O mod ferreiro já roda aqui.
-5. Tela da árvore e efeitos de partícula por arquivo.
+5. **Pronta.** Tela da árvore e efeitos de partícula por arquivo.
 6. Registros.
 7. Guardados.
 8. Conjuntos de equipamento e lugares com memória.

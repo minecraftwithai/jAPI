@@ -24,11 +24,12 @@ import net.minecraft.resources.ResourceLocation;
  * @param requires the nodes that must be learned before
  * @param catalyst what is consumed on learning
  * @param weak     a lesser way of learning it
+ * @param icon     empty uses the one of the power
  */
 public record NodeDefinition(ResourceLocation id, ResourceLocation mastery, Kind kind, Optional<ResourceLocation> power,
                              Optional<ResourceLocation> upgrades, int level, int points, int slots,
                              List<ResourceLocation> requires, Optional<Catalyst> catalyst, Optional<Weak> weak,
-                             Discovery discovery) {
+                             Discovery discovery, Optional<Icon> icon) {
     public enum Kind {
         /** Something the player triggers. */
         POWER,
@@ -84,7 +85,8 @@ public record NodeDefinition(ResourceLocation id, ResourceLocation mastery, Kind
                 fields.has("requires") ? fields.ids("requires") : List.of(),
                 fields.has("catalyst") ? Optional.of(Catalyst.read(fields.get("catalyst"), "catalyst")) : Optional.empty(),
                 fields.has("weak") ? Optional.of(Weak.read(fields.object("weak"))) : Optional.empty(),
-                Discovery.valueOf(fields.word("discovery", "none", "none", "needed", "secret").toUpperCase(Locale.ROOT)));
+                Discovery.valueOf(fields.word("discovery", "none", "none", "needed", "secret").toUpperCase(Locale.ROOT)),
+                Icon.read(fields));
         fields.end();
         if (node.weak.isPresent() && node.catalyst.isEmpty()) {
             throw new DataException("'weak' is for a node with a 'catalyst': without one, learning is free");
@@ -101,5 +103,10 @@ public record NodeDefinition(ResourceLocation id, ResourceLocation mastery, Kind
 
     public Component name() {
         return Component.translatable(Util.makeDescriptionId("node", id));
+    }
+
+    /** The name in the language files of what it does, which a mod may leave out. */
+    public String textKey() {
+        return Util.makeDescriptionId("node", id) + ".text";
     }
 }

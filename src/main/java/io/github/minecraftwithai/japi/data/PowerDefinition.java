@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * {@code data/<mod>/japi/power/<name>.json}: the numbers of a power. What it does is Java, under the name of its type.
@@ -24,7 +23,8 @@ import net.minecraftforge.registries.ForgeRegistries;
  */
 public record PowerDefinition(ResourceLocation id, ResourceLocation type, Cast cast, Cost cost, int cooldown,
                               ResourceLocation waits, Set<ResourceLocation> tags, List<ResourceLocation> when,
-                              Map<String, LevelValue> values, Optional<Icon> icon, boolean griefing) {
+                              Map<String, LevelValue> values, Optional<Icon> icon, boolean griefing,
+                              Effects effects) {
     public enum Cast {
         /** It happens at once. */
         INSTANT,
@@ -34,23 +34,27 @@ public record PowerDefinition(ResourceLocation id, ResourceLocation type, Cast c
         TOGGLE
     }
 
-    /** @param item whether the id is of an item; if not, it is of a piece of a sheet: {@code mod:sheet/piece} */
-    public record Icon(boolean item, ResourceLocation id) {
-        static Icon read(Fields fields) throws DataException {
-            if (!fields.get("icon").isJsonObject()) {
-                ResourceLocation piece = fields.id("icon");
-                if (piece.getPath().indexOf('/') < 0) {
-                    throw new DataException("'icon' must be a piece, such as \"mod:sheet/piece\", or {\"item\": \"mod:name\"}, not " + piece);
-                }
-                return new Icon(false, piece);
+    /**
+     * The effects that jAPI plays, by the names of their files.
+     *
+     * @param start  on the player, once
+     * @param during on the player, for as long as it goes on
+     * @param hit    where the mod says that it hit
+     */
+    public record Effects(Optional<ResourceLocation> start, Optional<ResourceLocation> during, Optional<ResourceLocation> hit) {
+        static final Effects NONE = new Effects(Optional.empty(), Optional.empty(), Optional.empty());
+
+        static Effects read(Fields fields, Cast cast) throws DataException {
+            Effects effects = new Effects(id(fields, "start"), id(fields, "during"), id(fields, "hit"));
+            fields.end();
+            if (effects.during.isPresent() && cast == Cast.INSTANT) {
+                throw new DataException("'effects.during' is for a power that goes on: continuous or toggle");
             }
-            Fields inside = fields.object("icon");
-            Icon icon = new Icon(true, inside.id("item"));
-            inside.end();
-            if (!ForgeRegistries.ITEMS.containsKey(icon.id())) {
-                throw new DataException("'icon.item': there is no item " + icon.id());
-            }
-            return icon;
+            return effects;
+        }
+
+        private static Optional<ResourceLocation> id(Fields fields, String name) throws DataException {
+            return fields.has(name) ? Optional.of(fields.id(name)) : Optional.empty();
         }
     }
 
@@ -64,14 +68,16 @@ public record PowerDefinition(ResourceLocation id, ResourceLocation type, Cast c
                 values.put(name, LevelValue.read(inside, name));
             }
         }
+        Cast cast = Cast.valueOf(fields.word("cast", "instant", "instant", "continuous", "toggle").toUpperCase(Locale.ROOT));
         PowerDefinition power = new PowerDefinition(id, fields.id("type"),
-                Cast.valueOf(fields.word("cast", "instant", "instant", "continuous", "toggle").toUpperCase(Locale.ROOT)),
+                cast,
                 fields.has("cost") ? Cost.read(fields.get("cost"), definitions) : Cost.FREE,
                 fields.integer("cooldown", 0, 0, 20 * 60 * 60 * 24),
                 fields.has("cooldown_group") ? fields.id("cooldown_group") : id,
                 fields.has("tags") ? Set.copyOf(fields.ids("tags")) : Set.of(),
                 fields.has("when") ? fields.ids("when") : List.of(), Map.copyOf(values),
-                fields.has("icon") ? Optional.of(Icon.read(fields)) : Optional.empty(), fields.bool("griefing", false));
+                Icon.read(fields), fields.bool("griefing", false),
+                fields.has("effects") ? Effects.read(fields.object("effects"), cast) : Effects.NONE);
         fields.end();
         if (PowerTypes.get(power.type).isEmpty()) {
             throw new DataException("no mod registered the power type " + power.type + "; there are " + PowerTypes.names());

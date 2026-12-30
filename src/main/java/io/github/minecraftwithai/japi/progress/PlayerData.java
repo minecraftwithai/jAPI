@@ -7,6 +7,7 @@ import io.github.minecraftwithai.japi.data.Definitions;
 import io.github.minecraftwithai.japi.data.ReserveDefinition;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -26,6 +27,12 @@ public final class PlayerData {
     /** The last modifiers the client heard of. Not saved. */
     private Modifiers sentModifiers;
     private boolean gathering;
+    /** Where the tree is open to be changed. Not saved. */
+    private TreePermit treePermit;
+
+    /** @param holds whether the player is still at the place that opened the tree */
+    public record TreePermit(ResourceLocation path, Predicate<ServerPlayer> holds) {
+    }
 
     public static Optional<PlayerData> of(ServerPlayer player) {
         return player.getCapability(DataCapability.CAPABILITY).resolve();
@@ -59,6 +66,15 @@ public final class PlayerData {
 
     public PlayerTimers timers() {
         return timers;
+    }
+
+    public Optional<TreePermit> treePermit() {
+        return Optional.ofNullable(treePermit);
+    }
+
+    /** @param permit null for none */
+    public void setTreePermit(TreePermit permit) {
+        treePermit = permit;
     }
 
     /** Runs a question to the mods about modifiers. One asked inside another gets none, instead of going forever. */

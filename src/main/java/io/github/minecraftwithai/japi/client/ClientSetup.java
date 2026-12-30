@@ -1,6 +1,7 @@
 package io.github.minecraftwithai.japi.client;
 
 import io.github.minecraftwithai.japi.JapiMod;
+import io.github.minecraftwithai.japi.client.effect.EffectFiles;
 import io.github.minecraftwithai.japi.client.gui.GuiFiles;
 import io.github.minecraftwithai.japi.client.gui.PowerBar;
 import net.minecraftforge.api.distmarker.Dist;
@@ -29,5 +30,6 @@ final class ClientSetup {
     @SubscribeEvent
     static void onReload(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(new GuiFiles());
+        event.registerReloadListener(new EffectFiles());
     }
 }

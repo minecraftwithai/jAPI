@@ -1,0 +1,235 @@
+{
+  "format": 1,
+  "window": [
+    427,
+    240
+  ],
+  "elements": [
+    {
+      "id": "details",
+      "type": "group",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 148,
+      "y": 66,
+      "width": 130,
+      "height": 107
+    },
+    {
+      "id": "details_body",
+      "type": "piece",
+      "parent": "details",
+      "anchor": "top_left",
+      "at": [
+        0,
+        22
+      ],
+      "x": 148,
+      "y": 88,
+      "width": 130,
+      "height": 85,
+      "piece": "japi_gui/details",
+      "state": "normal"
+    },
+    {
+      "id": "detail_points",
+      "type": "text",
+      "parent": "details_body",
+      "anchor": "top_left",
+      "at": [
+        6,
+        9
+      ],
+      "x": 154,
+      "y": 97,
+      "width": 42,
+      "height": 8,
+      "text": "Points: 2",
+      "color": "#ffe08a",
+      "shadow": true
+    },
+    {
+      "id": "detail_cost",
+      "type": "text",
+      "parent": "details_body",
+      "anchor": "top_right",
+      "at": [
+        -6,
+        9
+      ],
+      "x": 232,
+      "y": 97,
+      "width": 40,
+      "height": 8,
+      "text": "25 Mana",
+      "color": "#bdf3f0",
+      "shadow": true
+    },
+    {
+      "id": "detail_text",
+      "type": "text",
+      "parent": "details_body",
+      "anchor": "top_left",
+      "at": [
+        6,
+        21
+      ],
+      "x": 154,
+      "y": 109,
+      "width": 116,
+      "height": 17,
+      "text": "What the node does, as the mod wrote it.",
+      "wrap": 118,
+      "color": "#d5d7de",
+      "shadow": true
+    },
+    {
+      "id": "catalyst",
+      "type": "piece",
+      "parent": "details_body",
+      "anchor": "top_left",
+      "at": [
+        5,
+        42
+      ],
+      "x": 153,
+      "y": 130,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "catalyst_name",
+      "type": "text",
+      "parent": "details_body",
+      "anchor": "top_left",
+      "at": [
+        25,
+        46
+      ],
+      "x": 173,
+      "y": 134,
+      "width": 41,
+      "height": 8,
+      "text": "Catalyst",
+      "color": "#d5d7de",
+      "shadow": true
+    },
+    {
+      "id": "learn",
+      "type": "piece",
+      "parent": "details_body",
+      "anchor": "bottom",
+      "at": [
+        0,
+        -4
+      ],
+      "x": 152,
+      "y": 149,
+      "width": 122,
+      "height": 20,
+      "piece": "japi_gui/button",
+      "state": "normal"
+    },
+    {
+      "id": "learn_text",
+      "type": "text",
+      "parent": "learn",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 198,
+      "y": 155,
+      "width": 30,
+      "height": 8,
+      "text": "Learn",
+      "shadow": true
+    },
+    {
+      "id": "details_title",
+      "type": "piece",
+      "parent": "details",
+      "anchor": "top_left",
+      "at": [
+        0,
+        0
+      ],
+      "x": 148,
+      "y": 66,
+      "width": 130,
+      "height": 26,
+      "piece": "japi_gui/title",
+      "state": "open"
+    },
+    {
+      "id": "detail_name",
+      "type": "text",
+      "parent": "details_title",
+      "anchor": "top_left",
+      "at": [
+        30,
+        9
+      ],
+      "x": 178,
+      "y": 75,
+      "width": 24,
+      "height": 8,
+      "text": "Node",
+      "shadow": true
+    },
+    {
+      "id": "detail_level",
+      "type": "text",
+      "parent": "details_title",
+      "anchor": "top_right",
+      "at": [
+        -6,
+        9
+      ],
+      "x": 235,
+      "y": 75,
+      "width": 37,
+      "height": 8,
+      "text": "Level 6",
+      "shadow": true
+    },
+    {
+      "id": "details_node",
+      "type": "piece",
+      "parent": "details",
+      "anchor": "top_left",
+      "at": [
+        0,
+        0
+      ],
+      "x": 148,
+      "y": 66,
+      "width": 26,
+      "height": 26,
+      "piece": "japi_gui/node",
+      "state": "open"
+    },
+    {
+      "id": "details_icon",
+      "type": "piece",
+      "parent": "details_node",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 153,
+      "y": 71,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    }
+  ]
+}

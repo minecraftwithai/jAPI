@@ -19,6 +19,8 @@ import java.util.Map;
 import java.util.Objects;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class GuiFilesTest {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("t", "x");
@@ -39,9 +41,10 @@ class GuiFilesTest {
         return GuiScreen.read(ID, json("{'format': 1, 'elements': [" + elements + "]}"));
     }
 
-    @Test
-    void theScreenOfJapiIsPlacedAsTheToolPlacedIt() throws Exception {
-        JsonElement file = own("gui_screens/bar.json");
+    @ParameterizedTest
+    @ValueSource(strings = {"bar", "tree", "tree_details"})
+    void theScreensOfJapiArePlacedAsTheToolPlacedThem(String name) throws Exception {
+        JsonElement file = own("gui_screens/" + name + ".json");
         GuiScreen screen = GuiScreen.read(ID, file);
         Map<String, Rect> places = screen.place(427, 240, Element::size, element -> STILL);
         file.getAsJsonObject().getAsJsonArray("elements").forEach(one -> {
@@ -51,10 +54,11 @@ class GuiFilesTest {
         });
     }
 
-    @Test
-    void everyPieceOfTheScreenIsInTheSheet() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"bar", "tree", "tree_details"})
+    void everyPieceOfTheScreensIsInTheSheet(String name) throws Exception {
         GuiSheet sheet = GuiSheet.read(ID, own("gui_sheets/japi_gui.json"));
-        for (Element element : GuiScreen.read(ID, own("gui_screens/bar.json")).elements()) {
+        for (Element element : GuiScreen.read(ID, own("gui_screens/" + name + ".json")).elements()) {
             assertTrue(element.sheet().isEmpty() || sheet.piece(element.piece()).isPresent(), element.piece());
         }
         assertEquals(Fill.UP, sheet.piece("cooldown").orElseThrow().fill());

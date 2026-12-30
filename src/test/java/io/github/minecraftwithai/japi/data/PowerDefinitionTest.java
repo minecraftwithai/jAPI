@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import io.github.minecraftwithai.japi.api.PowerTypes;
 import io.github.minecraftwithai.japi.data.PowerDefinition.Cast;
-import io.github.minecraftwithai.japi.data.PowerDefinition.Icon;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -47,6 +46,14 @@ class PowerDefinitionTest {
     }
 
     @Test
+    void theEffectsAreOnlyNames() throws DataException {
+        PowerDefinition power = read(", 'cast': 'toggle', 'effects': {'during': 'p:halo', 'hit': 'p:sparks'}");
+        assertEquals(new PowerDefinition.Effects(Optional.empty(), Optional.of(ResourceLocation.fromNamespaceAndPath("p", "halo")),
+                Optional.of(ResourceLocation.fromNamespaceAndPath("p", "sparks"))), power.effects());
+        assertEquals(PowerDefinition.Effects.NONE, read("").effects());
+    }
+
+    @Test
     void whatIsWrongIsSaid() {
         for (String[] wrong : new String[][] {
                 {", 'cast': 'charged'", "must be one of [instant, continuous, toggle]"},
@@ -55,7 +62,9 @@ class PowerDefinitionTest {
                 {", 'when': ['p:never']", "the condition p:never does not exist"},
                 {", 'icon': 'p:fire'", "must be a piece"},
                 {", 'cost': {'p:mana': 1}", "is not a reserve that exists"},
-                {", 'effects': {}", "unknown field 'effects'"}}) {
+                {", 'effects': {'during': 'p:halo'}", "is for a power that goes on"},
+                {", 'effects': {'end': 'p:halo'}", "unknown field 'effects.end'"},
+                {", 'speed': 1", "unknown field 'speed'"}}) {
             String message = assertThrows(DataException.class, () -> read(wrong[0])).getMessage();
             assertTrue(message.contains(wrong[1]), message);
         }

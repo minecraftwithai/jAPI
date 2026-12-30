@@ -13,15 +13,17 @@ import io.github.minecraftwithai.japi.data.GuiSheet.Fill;
 import io.github.minecraftwithai.japi.data.GuiSheet.Piece;
 import io.github.minecraftwithai.japi.data.GuiSheet.Place;
 import io.github.minecraftwithai.japi.data.GuiSheet.Stretch;
-import io.github.minecraftwithai.japi.data.PowerDefinition.Icon;
+import io.github.minecraftwithai.japi.data.Icon;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -42,50 +44,57 @@ public final class GuiPainter {
         });
     }
 
-    /** A new text has another size, and the plate around it grows or shrinks by the same. */
+    /** What the look says, with the new size of each text. A plate grows or shrinks by the same as its text. */
     private static Map<String, Size> sizes(GuiScreen screen, Map<String, Look> looks) {
-        Font font = Minecraft.getInstance().font;
         Map<String, Size> sizes = new HashMap<>();
-        Map<String, Element> elements = new HashMap<>();
         for (Element element : screen.elements()) {
-            elements.put(element.id(), element);
-            sizes.put(element.id(), element.size());
-            Look look = looks.get(element.id());
-            if (element.type() == Type.TEXT && look != null && look.text() != null) {
-                int width = font.width(look.text());
-                sizes.put(element.id(), new Size(width, element.size().height()));
-                element.parent().map(elements::get).filter(GuiPainter::follows).ifPresent(plate -> {
-                    Piece piece = GuiFiles.piece(plate.sheet().orElseThrow(), plate.piece()).orElseThrow().piece();
-                    int corners = piece.border().get(0) + piece.border().get(2);
-                    sizes.put(plate.id(), new Size(Math.max(corners + 1, plate.size().width() + width - element.size().width()),
-                            plate.size().height()));
-                });
+            Look look = looks.getOrDefault(element.id(), AS_IN_THE_FILE);
+            Size size = element.size();
+            if (element.type() == Type.TEXT && look.text() != null) {
+                Size text = textSize(look.text(), element.wrap());
+                element.parent().filter(parent -> parent.endsWith("_plate")).ifPresent(plate -> sizes.computeIfPresent(plate,
+                        (name, old) -> new Size(Math.max(1, old.width() + text.width() - element.size().width()), old.height())));
+                size = text;
             }
+            sizes.put(element.id(), new Size(size.width() + look.growX(), size.height() + look.growY()));
         }
         return sizes;
     }
 
-    private static boolean follows(Element element) {
-        return element.type() == Type.PIECE && GuiFiles.piece(element.sheet().orElseThrow(), element.piece())
-                .filter(found -> found.piece().stretch() != Stretch.NONE).isPresent();
+    /** As the drawing tools measure it: the last line has no space under it. */
+    static Size textSize(Component text, int wrap) {
+        Font font = Minecraft.getInstance().font;
+        return wrap == 0 ? new Size(font.width(text), font.lineHeight - 1)
+                : new Size(wrap, font.split(text, wrap).size() * font.lineHeight - 1);
     }
 
     public static void draw(GuiGraphics graphics, GuiScreen screen, Map<String, Rect> places, Map<String, Look> looks) {
+        draw(graphics, screen, places, looks, element -> true);
+    }
+
+    /** @param which the elements to draw now, for a screen that has something in the middle of them */
+    static void draw(GuiGraphics graphics, GuiScreen screen, Map<String, Rect> places, Map<String, Look> looks,
+                     Predicate<Element> which) {
         Set<String> hidden = new HashSet<>();
         for (Element element : screen.elements()) {
             Look look = looks.getOrDefault(element.id(), AS_IN_THE_FILE);
             if (look.isHidden() || element.parent().filter(hidden::contains).isPresent()) {
                 hidden.add(element.id());
-                continue;
+            } else if (which.test(element)) {
+                draw(graphics, element, places.get(element.id()), look);
             }
-            draw(graphics, element, places.get(element.id()), look);
         }
     }
 
     private static void draw(GuiGraphics graphics, Element element, Rect at, Look look) {
         if (element.type() == Type.TEXT) {
             Component text = look.text() != null ? look.text() : Component.literal(element.text());
-            graphics.drawString(Minecraft.getInstance().font, text, at.x(), at.y(), element.color(), element.shadow());
+            Font font = Minecraft.getInstance().font;
+            int y = at.y();
+            for (FormattedCharSequence line : font.split(text, element.wrap() == 0 ? Integer.MAX_VALUE : element.wrap())) {
+                graphics.drawString(font, line, at.x(), y, element.color(), element.shadow());
+                y += font.lineHeight;
+            }
         } else if (look.icon() != null) {
             icon(graphics, look.icon(), at, look.isDim());
         } else if (element.sheet().isPresent()) {
@@ -114,7 +123,7 @@ public final class GuiPainter {
         shade(false);
     }
 
-    private static void shade(boolean dim) {
+    static void shade(boolean dim) {
         float light = dim ? 0.35f : 1;
         RenderSystem.setShaderColor(light, light, light, 1);
     }

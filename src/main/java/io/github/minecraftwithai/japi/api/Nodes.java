@@ -93,18 +93,34 @@ public final class Nodes {
         if (!weak && Progression.activeLevel(player, node.mastery()) < node.level()) {
             missing.add(Component.translatable("japi.missing.level", node.level()));
         }
-        for (ResourceLocation before : node.before()) {
-            if (!weak && !nodes.isLearned(before)) {
-                NodeDefinition other = definitions.node(before).orElseThrow();
-                missing.add(nodes.isDiscovered(other) ? Component.translatable("japi.missing.node", other.name())
-                        : Component.translatable("japi.missing.unknown_node"));
-            }
+        if (!weak) {
+            missing.addAll(missingNodes(nodes, definitions, node));
         }
         if (payment(player, nodes, node).isEmpty()) {
             ItemList way = node.catalyst().orElseThrow().ways().get(0);
             missing.add(Component.translatable("japi.missing.catalyst", way.missing(player).orElseThrow().describe()));
         }
         return missing;
+    }
+
+    /** Only the part of {@link #missing} that speaks of the nodes before it. */
+    public static List<Component> missingNodes(Player player, ResourceLocation id) {
+        return Side.read(player, (data, definitions) -> definitions.node(id)
+                .map(node -> missingNodes(data.nodes(), definitions, node))).flatMap(list -> list).orElse(List.of());
+    }
+
+    private static List<Component> missingNodes(PlayerNodes nodes, Definitions definitions, NodeDefinition node) {
+        return node.before().stream().filter(before -> !nodes.isLearned(before)).sorted().<Component>map(before -> {
+            NodeDefinition other = definitions.node(before).orElseThrow();
+            return nodes.isDiscovered(other) ? Component.translatable("japi.missing.node", other.name())
+                    : Component.translatable("japi.missing.unknown_node");
+        }).toList();
+    }
+
+    /** Whether it can be prepared now, or why not. */
+    public static NodeResult canPrepare(Player player, ResourceLocation id) {
+        return Side.read(player, (data, definitions) -> definitions.node(id).map(node -> data.nodes().canPrepare(definitions, node)))
+                .flatMap(result -> result).orElse(NodeResult.UNKNOWN_NODE);
     }
 
     // Changing

@@ -39,6 +39,11 @@ final class Fields {
         return json.has(name);
     }
 
+    /** For the files of the tools, which write null for what is not there. */
+    boolean hasValue(String name) {
+        return has(name) && !json.get(name).isJsonNull();
+    }
+
     JsonElement get(String name) throws DataException {
         if (!has(name)) {
             throw new DataException("'" + path(name) + "' is missing");
@@ -78,6 +83,40 @@ final class Fields {
             values.add(integer(element, path(name), min, max));
         }
         return List.copyOf(values);
+    }
+
+    List<Double> numbers(String name, double min, double max) throws DataException {
+        List<Double> values = new ArrayList<>();
+        for (JsonElement element : array(name)) {
+            values.add(number(element, path(name), min, max));
+        }
+        return values;
+    }
+
+    /** A list of lists with two things each. It may be empty. */
+    List<List<JsonElement>> pairs(String name) throws DataException {
+        List<List<JsonElement>> pairs = new ArrayList<>();
+        if (get(name).isJsonArray()) {
+            for (JsonElement pair : json.getAsJsonArray(name)) {
+                if (pair.isJsonArray() && pair.getAsJsonArray().size() == 2) {
+                    pairs.add(pair.getAsJsonArray().asList());
+                }
+            }
+            if (pairs.size() == json.getAsJsonArray(name).size()) {
+                return pairs;
+            }
+        }
+        throw new DataException("'" + path(name) + "' must be a list such as [[0, 1], [1, 0]]");
+    }
+
+    /** With the opacity in front, as the game wants it. */
+    static int color(JsonElement element, String where) throws DataException {
+        String color = element.isJsonPrimitive() ? element.getAsString() : "";
+        if (!color.matches("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) {
+            throw new DataException("'" + where + "' must be such as \"#ffcc00\", not " + element);
+        }
+        int alpha = color.length() == 9 ? Integer.parseInt(color.substring(7), 16) : 255;
+        return alpha << 24 | Integer.parseInt(color.substring(1, 7), 16);
     }
 
     ResourceLocation id(String name) throws DataException {
@@ -231,7 +270,7 @@ final class Fields {
         return text.indexOf(':') > 0 ? ResourceLocation.tryParse(text) : null;
     }
 
-    private static double number(JsonElement element, String where, double min, double max) throws DataException {
+    static double number(JsonElement element, String where, double min, double max) throws DataException {
         if (element instanceof JsonPrimitive value && value.isNumber()) {
             double number = value.getAsDouble();
             if (number >= min && number <= max) {

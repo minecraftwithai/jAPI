@@ -18,19 +18,28 @@ import net.minecraft.world.item.crafting.Ingredient;
  * @param collects      how many nodes may be collected in a day; empty is no limit
  * @param bar           the screen file of its bar, {@code gui_screens/<name>.json}; empty is the one of jAPI
  * @param focus         the item to be held for the bar to show and the keys to work
+ * @param tree          the screen file of its tree
+ * @param treeDetails   the screen file of the text of a node
+ * @param treeAnywhere  whether the key opens the tree to change it, and not only to read it
  * @param combatSeconds how long a fight lasts after the last hit; empty uses the server configuration
  */
 public record PathDefinition(ResourceLocation id, List<ResourceLocation> masteries, boolean exclusive,
                              OptionalInt slots, OptionalInt collects, OptionalInt combatSeconds,
-                             Optional<ResourceLocation> bar, Optional<Ingredient> focus) {
+                             Optional<ResourceLocation> bar, Optional<Ingredient> focus,
+                             Optional<ResourceLocation> tree, Optional<ResourceLocation> treeDetails, boolean treeAnywhere) {
     public static PathDefinition read(ResourceLocation id, JsonElement json) throws DataException {
         Fields fields = Fields.of(json, "");
         PathDefinition path = new PathDefinition(id, fields.ids("masteries"), fields.bool("exclusive", false),
                 limit(fields, "slots", 100), limit(fields, "collects_per_day", 1000), limit(fields, "combat_seconds", 3600),
-                fields.has("bar") ? Optional.of(fields.id("bar")) : Optional.empty(),
-                fields.has("focus") ? Optional.of(ItemList.ingredient(fields.get("focus"), "focus")) : Optional.empty());
+                screen(fields, "bar"),
+                fields.has("focus") ? Optional.of(ItemList.ingredient(fields.get("focus"), "focus")) : Optional.empty(),
+                screen(fields, "tree"), screen(fields, "tree_details"), fields.bool("tree_anywhere", false));
         fields.end();
         return path;
+    }
+
+    private static Optional<ResourceLocation> screen(Fields fields, String name) throws DataException {
+        return fields.has(name) ? Optional.of(fields.id(name)) : Optional.empty();
     }
 
     private static OptionalInt limit(Fields fields, String name, int max) throws DataException {

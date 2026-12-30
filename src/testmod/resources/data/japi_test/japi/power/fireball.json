@@ -22,5 +22,8 @@
   },
   "icon": {
     "item": "minecraft:fire_charge"
+  },
+  "effects": {
+    "hit": "japi_test:sparks"
   }
 }
