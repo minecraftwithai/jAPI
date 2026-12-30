@@ -20,13 +20,13 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** What the server tells the client. The client asks for nothing yet. */
 public final class JapiNetwork {
     /** Add one when a message changes: a client and a server that disagree must not connect. */
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(JapiMod.ID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
     private static int messages;
 
-    /** Paths, masteries, levels and experience. */
-    private record ProgressMessage(CompoundTag tag) {
+    /** Paths, levels, experience and nodes. */
+    private record GrowthMessage(CompoundTag tag) {
     }
 
     /** Reserves, cooldowns and the fight. */
@@ -39,8 +39,8 @@ public final class JapiNetwork {
     public static void register() {
         toClient(DefinitionsMessage.class, DefinitionsMessage::write, DefinitionsMessage::read,
                 message -> ClientData.setDefinitions(message.definitions()));
-        toClient(ProgressMessage.class, (message, buffer) -> buffer.writeNbt(message.tag()),
-                buffer -> new ProgressMessage(tag(buffer)), message -> ClientData.player().progress().load(message.tag()));
+        toClient(GrowthMessage.class, (message, buffer) -> buffer.writeNbt(message.tag()),
+                buffer -> new GrowthMessage(tag(buffer)), message -> ClientData.player().loadGrowth(message.tag()));
         toClient(StatusMessage.class, (message, buffer) -> buffer.writeNbt(message.tag()),
                 buffer -> new StatusMessage(tag(buffer)), message -> ClientData.player().loadStatus(message.tag()));
         toClient(ModifiersMessage.class, ModifiersMessage::write, ModifiersMessage::read,
@@ -51,8 +51,8 @@ public final class JapiNetwork {
         send(player, new DefinitionsMessage(DefinitionLoader.current().files()));
     }
 
-    public static void sendProgress(ServerPlayer player, PlayerData data) {
-        send(player, new ProgressMessage(data.progress().saveForClient()));
+    public static void sendGrowth(ServerPlayer player, PlayerData data) {
+        send(player, new GrowthMessage(data.saveGrowth()));
     }
 
     public static void sendStatus(ServerPlayer player, PlayerData data) {

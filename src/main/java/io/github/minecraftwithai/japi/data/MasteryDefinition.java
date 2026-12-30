@@ -13,9 +13,10 @@ import net.minecraft.resources.ResourceLocation;
  *
  * @param caps       the highest level in each position, from the first; positions after the last value use the last
  * @param startLevel the level of who has just entered the path
+ * @param points     how many points each active level gives
  * @param unlisted   the rule of a source that is not in {@code sources}
  */
-public record MasteryDefinition(ResourceLocation id, List<Integer> caps, int startLevel, LevelCurve curve,
+public record MasteryDefinition(ResourceLocation id, List<Integer> caps, int startLevel, int points, LevelCurve curve,
                                 Map<ResourceLocation, SourceRule> sources, SourceRule unlisted) {
     public static final int MAX_LEVEL = 1000;
 
@@ -26,8 +27,9 @@ public record MasteryDefinition(ResourceLocation id, List<Integer> caps, int sta
         }
         List<Integer> caps = fields.has("caps") ? fields.integers("caps", 1, MAX_LEVEL)
                 : List.of(fields.integer("cap", 1, 1, MAX_LEVEL));
-        int highest = caps.stream().mapToInt(Integer::intValue).max().orElseThrow();
+        int highest = highest(caps);
         int start = fields.integer("start_level", 1, 0, highest);
+        int points = fields.integer("points_per_level", 1, 0, 100);
         LevelCurve curve = LevelCurve.read(fields, "curve", highest);
         RepeatRule repeat = fields.has("repeat") ? RepeatRule.read(fields.object("repeat")) : RepeatRule.NONE;
         Map<ResourceLocation, SourceRule> sources = new LinkedHashMap<>();
@@ -37,13 +39,22 @@ public record MasteryDefinition(ResourceLocation id, List<Integer> caps, int sta
             }
         }
         fields.end();
-        return new MasteryDefinition(id, caps, start, curve, Map.copyOf(sources),
+        return new MasteryDefinition(id, caps, start, points, curve, Map.copyOf(sources),
                 new SourceRule(0, Double.POSITIVE_INFINITY, repeat));
     }
 
     /** The highest level in a position. The first position is 0. */
     public int cap(int position) {
         return caps.get(Math.min(position, caps.size() - 1));
+    }
+
+    /** The highest level anyone can have, in the best position. */
+    public int highest() {
+        return highest(caps);
+    }
+
+    private static int highest(List<Integer> caps) {
+        return caps.stream().mapToInt(Integer::intValue).max().orElseThrow();
     }
 
     public SourceRule source(ResourceLocation source) {

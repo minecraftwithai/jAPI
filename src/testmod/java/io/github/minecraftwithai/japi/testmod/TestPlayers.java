@@ -8,6 +8,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameRules;
 
 /** What every game test needs. */
 final class TestPlayers {
@@ -17,6 +18,8 @@ final class TestPlayers {
     /** A player that came in as any other. The one of the game has no channel, and Forge cannot send it anything. */
     static ServerPlayer join(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        // The players of every test come in at the same point, and the game hurts who is in a crowd.
+        level.getGameRules().getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(0, level.getServer());
         UUID id = UUID.randomUUID();
         ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(id, "t" + id.toString().substring(0, 8)));
         Connection connection = new Connection(PacketFlow.SERVERBOUND);

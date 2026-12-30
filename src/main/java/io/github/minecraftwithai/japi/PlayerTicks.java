@@ -39,8 +39,8 @@ final class PlayerTicks {
                 recover(player, data);
             }
             // One message of each kind for everything that changed in the tick.
-            if (data.progress().takeChanged()) {
-                JapiNetwork.sendProgress(player, data);
+            if (data.takeGrowthChanged()) {
+                JapiNetwork.sendGrowth(player, data);
             }
             if (data.takeStatusChanged()) {
                 JapiNetwork.sendStatus(player, data);

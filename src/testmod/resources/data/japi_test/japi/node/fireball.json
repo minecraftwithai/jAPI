@@ -1,0 +1,8 @@
+{
+  "mastery": "japi_test:spells",
+  "power": "japi_test:fireball",
+  "level": 4,
+  "requires": ["japi_test:levitate"],
+  "catalyst": [{ "item": "minecraft:blaze_powder", "count": 2 }, { "item": "minecraft:paper" }],
+  "weak": { "catalyst": { "item": "minecraft:gunpowder" }, "strength": 0.5, "range": 0.5 }
+}

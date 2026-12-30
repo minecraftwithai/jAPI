@@ -74,6 +74,7 @@ public final class Progression {
         // Asked again: who heard the event may have changed the player.
         result = progress.enter(definitions(), path, order);
         if (result.done()) {
+            Nodes.fit(player);
             MinecraftForge.EVENT_BUS.post(new PathEvent.Entered(player, path));
         }
         return result;
@@ -88,11 +89,15 @@ public final class Progression {
         return result;
     }
 
-    /** Changes the positions. The price and the place of doing it are of the mod. */
+    /**
+     * Changes the positions. The price and the place of doing it are of the mod. What no longer fits in the points of a
+     * lower cap is collected.
+     */
     public static PathResult reorder(ServerPlayer player, ResourceLocation path, List<ResourceLocation> order) {
         List<ResourceLocation> before = order(player, path);
         PathResult result = progress(player).reorder(definitions(), path, order);
         if (result.done() && !before.equals(order)) {
+            Nodes.fit(player);
             MinecraftForge.EVENT_BUS.post(new PathEvent.Reordered(player, path, before, List.copyOf(order)));
         }
         return result;
@@ -138,6 +143,7 @@ public final class Progression {
         before.ifPresent(old -> {
             int now = mastery(player, mastery).orElseThrow().storedLevel();
             if (now != old) {
+                Nodes.fit(player);
                 MinecraftForge.EVENT_BUS.post(new MasteryLevelEvent(player, mastery, old, now));
             }
         });

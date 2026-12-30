@@ -1,0 +1,1 @@
+{ "mastery": "japi_test:spells", "upgrades": "japi_test:fireball", "level": 14, "catalyst": { "any": [{ "item": "minecraft:lava_bucket" }, { "item": "minecraft:magma_block", "count": 4 }] } }
