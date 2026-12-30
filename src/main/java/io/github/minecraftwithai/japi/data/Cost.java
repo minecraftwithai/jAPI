@@ -1,8 +1,6 @@
 package io.github.minecraftwithai.japi.data;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
 import io.github.minecraftwithai.japi.JapiConfig;
 import io.github.minecraftwithai.japi.JapiMod;
 import io.github.minecraftwithai.japi.api.CostContext;
@@ -18,10 +16,6 @@ import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.crafting.CraftingHelper;
 
 /**
  * What a use takes, all together: {@code {"magi:mana": 25, "japi:item": {"item": "minecraft:paper"}}}. Each name is a
@@ -49,7 +43,7 @@ public record Cost(List<CostPart> parts) {
                 parts.add(type.read(value));
             } else if (id.getNamespace().equals(JapiMod.ID)) {
                 parts.add(switch (id.getPath()) {
-                    case "item" -> ItemCost.read(value);
+                    case "item" -> new ItemCost(ItemList.read(value, "cost.japi:item"));
                     case "health" -> new HealthCost((float) fields.number(id.toString(), 0, MAX));
                     case "food" -> new FoodCost(fields.integer(id.toString(), 0, 0, 20));
                     default -> throw unknown(id);
@@ -120,82 +114,15 @@ public record Cost(List<CostPart> parts) {
         }
     }
 
-    /** From the inventory and the other hand, never from what is worn. One item or a list of them. */
-    record ItemCost(List<Wanted> items) implements CostPart {
-        record Wanted(Ingredient item, int count) {
-        }
-
-        static ItemCost read(JsonElement json) throws DataException {
-            JsonArray list = new JsonArray();
-            if (json.isJsonArray()) {
-                list = json.getAsJsonArray();
-            } else {
-                list.add(json);
-            }
-            List<Wanted> items = new ArrayList<>();
-            for (JsonElement one : list) {
-                int count = Fields.of(one, "cost.japi:item").integer("count", 1, 1, 64 * 36);
-                try {
-                    items.add(new Wanted(CraftingHelper.getIngredient(one, false), count));
-                } catch (JsonParseException e) {
-                    throw new DataException("'cost.japi:item': " + e.getMessage());
-                }
-            }
-            return new ItemCost(List.copyOf(items));
-        }
-
+    record ItemCost(ItemList items) implements CostPart {
         @Override
         public Optional<Component> missing(ServerPlayer player, CostContext context) {
-            int[] left = counts(player.getInventory());
-            for (Wanted wanted : items) {
-                if (!take(player.getInventory(), wanted, left)) {
-                    ItemStack[] examples = wanted.item().getItems();
-                    return Optional.of(lacks("item", wanted.count(),
-                            examples.length > 0 ? examples[0].getHoverName() : Component.literal("?")));
-                }
-            }
-            return Optional.empty();
+            return items.missing(player).map(item -> lacks("item", item.describe()));
         }
 
         @Override
         public void pay(ServerPlayer player, CostContext context) {
-            Inventory inventory = player.getInventory();
-            int[] left = counts(inventory);
-            for (Wanted wanted : items) {
-                take(inventory, wanted, left);
-            }
-            for (int slot = 0; slot < left.length; slot++) {
-                ItemStack stack = inventory.getItem(slot);
-                if (usable(slot) && stack.getCount() > left[slot]) {
-                    stack.setCount(left[slot]);
-                }
-            }
-            inventory.setChanged();
-        }
-
-        /** Takes from the counts, not from the inventory: two items of a cost may want the same stack. */
-        private static boolean take(Inventory inventory, Wanted wanted, int[] left) {
-            int missing = wanted.count();
-            for (int slot = 0; slot < left.length && missing > 0; slot++) {
-                if (left[slot] > 0 && wanted.item().test(inventory.getItem(slot))) {
-                    int taken = Math.min(missing, left[slot]);
-                    left[slot] -= taken;
-                    missing -= taken;
-                }
-            }
-            return missing == 0;
-        }
-
-        private static int[] counts(Inventory inventory) {
-            int[] counts = new int[inventory.getContainerSize()];
-            for (int slot = 0; slot < counts.length; slot++) {
-                counts[slot] = usable(slot) ? inventory.getItem(slot).getCount() : 0;
-            }
-            return counts;
-        }
-
-        private static boolean usable(int slot) {
-            return slot < Inventory.INVENTORY_SIZE || slot == Inventory.SLOT_OFFHAND;
+            items.take(player);
         }
     }
 

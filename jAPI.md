@@ -67,7 +67,7 @@ Cada nível ativo dá pontos naquela maestria. O padrão é 1.
 
 | Passo | Exige | Gasta | Resultado |
 |---|---|---|---|
-| **Descobrir** | Registro, se o mod pedir | Nada | O nó mostra o texto |
+| **Descobrir** | O que o mod pedir, como um registro | Nada | O nó mostra o texto |
 | **Aprender** | Nível, nó anterior, catalisador | O catalisador | Fica conhecido para sempre |
 | **Preparar** | Estar aprendido, ter pontos e espaço | Pontos | Funciona |
 | **Recolher** | O limite de vezes por dia | Nada | Devolve os pontos |
@@ -77,6 +77,10 @@ Cada nível ativo dá pontos naquela maestria. O padrão é 1.
 - **Espaços** são um segundo limite, opcional: quantos poderes ativos cabem na barra. Passivas e aprimoramentos não ocupam espaço, salvo se o mod pedir.
 - Aprimoramento custa 0 ponto por padrão. Ele só vale enquanto o poder de base está preparado.
 - **Versão fraca:** um nó pode ter um catalisador menor, que ensina o poder com números reduzidos. Pagar depois o catalisador completo libera o resto, sem ponto novo.
+- Preparar um aprimoramento exige o poder de base preparado. Recolher o poder leva junto os aprimoramentos dele, e conta como uma vez só.
+- O nó lacrado que ainda cabe nos pontos continua preparado e segurando os pontos dele, sem funcionar. Volta sozinho quando o nível subir.
+- Quem sai do caminho não perde nada: os nós dormem com ele.
+- No modo criativo, aprender não pede nem gasta catalisador.
 - Dois nós de maestrias diferentes podem dar o mesmo resultado. Um não risca o outro; cada um paga a própria conta.
 
 ## 4. A árvore
@@ -85,11 +89,11 @@ Cada maestria tem uma árvore. A linha liga um nó ao que ele exige antes.
 
 | Estado | Cor padrão | Quer dizer |
 |---|---|---|
-| Lacrado | Cinza | O nível ativo não chega, ou o nó anterior falta |
+| Lacrado | Cinza | O nível ativo não chega, o nó anterior falta, ou ainda não foi descoberto |
 | Aberto | Amarelo | Pode ser aprendido agora |
 | Aprendido | Branco | Conhecido, mas não preparado |
 | Preparado | Verde | Funciona |
-| Escondido | Não aparece | Falta o registro, se o mod quiser segredo |
+| Escondido | Não aparece | Falta descobrir, se o mod quiser segredo |
 
 - O clique abre o texto: nome, nível, pontos, custo de uso, catalisador e o que faz. O que falta aparece em vermelho.
 - Cada estado também tem uma moldura diferente, para não depender só da cor.
@@ -220,7 +224,7 @@ Valem para todo poder, e o mod não consegue pular por engano:
 
 - O servidor é quem manda. O cliente só pede e mostra.
 - Os dados têm versão. Ao mudar o formato, a jAPI converte os antigos.
-- Um nó que deixou de existir devolve os pontos.
+- Um nó que deixou de existir devolve os pontos. Ele continua salvo, e volta se o arquivo voltar.
 
 ## 15. Como um mod usa a jAPI
 
@@ -239,7 +243,7 @@ data/<mod>/japi/
   place/       lugares com memória
 ```
 
-Um nó, como o mod escreveria:
+Um nó (**já funciona**):
 
 ```json
 {
@@ -248,12 +252,31 @@ Um nó, como o mod escreveria:
   "level": 6,
   "points": 2,
   "requires": ["magi:breathing"],
-  "catalyst": { "item": "magi:fairy_orchid" },
-  "journal": "magi:spells/shrink"
+  "catalyst": { "item": "magi:fairy_orchid" }
 }
 ```
 
-O poder dele:
+| Campo do nó | O que diz | Se faltar |
+|---|---|---|
+| `mastery` | A maestria dona dele | Erro |
+| `power` ou `upgrades` | O poder que ensina, ou o nó que ele melhora. Um ou outro | É uma passiva: o mod pergunta se ela funciona |
+| `level` | O nível ativo que pede, para aprender e para funcionar | 1 |
+| `points` | Quanto segura ao ser preparado | 1; aprimoramento, 0 |
+| `slots` | Quantos espaços ocupa na barra do caminho | 1 para poder que custa ponto; 0 para o resto |
+| `requires` | Os nós que precisam ser aprendidos antes, do mesmo caminho. O de `upgrades` já conta | Nenhum |
+| `catalyst` | O que some ao aprender | Aprender é de graça |
+| `weak` | O catalisador menor (`catalyst`) e por quanto ele multiplica `strength`, `range` ou `duration` | Não há versão fraca |
+| `discovery` | `none`: todos veem. `needed`: aparece lacrado, sem o texto. `secret`: nem aparece | `none` |
+
+O catalisador é um item, uma lista de itens que vão juntos, ou `any`, com as opções:
+
+```json
+{ "any": [{ "item": "magi:werewolf_heart" }, { "item": "magi:thick_ectoplasm", "count": 2 }] }
+```
+
+Se o jogador tem o catalisador completo, é ele que some; o fraco só entra quando falta o completo. O arquivo do poder (`power`) ainda não é conferido: ele chega na etapa 4. O campo `journal`, que liga o nó a um registro, chega na etapa 6. Até lá, o mod chama `Nodes.discover`.
+
+O poder dele, como o mod escreveria:
 
 ```json
 {
@@ -272,7 +295,13 @@ O caminho e uma maestria (**já funcionam**):
 { "masteries": ["magi:magic", "magi:potions", "magi:transmutation"], "exclusive": false }
 ```
 
-O caminho também aceita `combat_seconds`, o tempo de combate de quem está nele.
+| Campo do caminho | O que diz | Se faltar |
+|---|---|---|
+| `masteries` | As maestrias, na ordem padrão | Erro |
+| `exclusive` | Se impede os outros caminhos | `false` |
+| `slots` | Quantos espaços a barra tem, somando todas as maestrias | Sem limite |
+| `collects_per_day` | Quantas vezes dá para recolher por dia de Minecraft | Sem limite |
+| `combat_seconds` | O tempo de combate de quem está nele | O da configuração do servidor |
 
 ```json
 {
@@ -290,6 +319,7 @@ O caminho também aceita `combat_seconds`, o tempo de combate de quem está nele
 |---|---|---|
 | `caps` ou `cap` | Um teto para cada posição, ou um só | Erro: um dos dois é obrigatório |
 | `start_level` | O nível de quem acaba de entrar | 1 |
+| `points_per_level` | Quantos pontos cada nível ativo dá | 1 |
 | `curve` | Fórmula `base × growth^passo + add × passo` (passo 0 é do nível 1 para o 2), ou uma lista como `[100, 150, 250]`, em que o último valor se repete | Erro |
 | `repeat` | `drop`: quanto cada uso tira do próximo. `minimum`: o mínimo que ele vale. `recover`: ticks para voltar do mínimo ao normal | Não cansa |
 | `sources` | Quanto cada fonte vale (`amount`), o limite por dia (`per_day`) e, se quiser, um `repeat` só dela | A fonte segue o `repeat` da maestria, e o mod diz o valor |
@@ -334,13 +364,13 @@ Um custo, que cada poder terá no próprio arquivo:
 
 Um número sozinho também serve: `"magi:mana": 25`. Em `per`, o mod informa o valor na hora do uso.
 
-Os nomes vêm do arquivo de idioma: `path.<mod>.<nome>`, `mastery.<mod>.<nome>` e `reserve.<mod>.<nome>`.
+Os nomes vêm do arquivo de idioma: `path.<mod>.<nome>`, `mastery.<mod>.<nome>`, `reserve.<mod>.<nome>` e `node.<mod>.<nome>`.
 
 Em Java, o mod registra `magi:shrink` e recebe quem usou, o nível ativo e os `values`, já com os modificadores. Tempos em ticks: 20 por segundo.
 
-**Avisos que o mod pode escutar:** entrou ou saiu do caminho, subiu de nível, aprendeu, preparou, recolheu, vai usar um poder (pode cancelar), usou, reserva acabou ou encheu, mudou de forma, página cheia, humor de um lugar mudou.
+**Avisos que o mod pode escutar:** entrou ou saiu do caminho, subiu de nível, descobriu, vai aprender (pode cancelar), aprendeu, preparou, recolheu, vai usar um poder (pode cancelar), usou, reserva acabou ou encheu, mudou de forma, página cheia, humor de um lugar mudou.
 
-**Erros de dados** (um nó que exige outro que não existe, árvore em círculo) aparecem no log com o nome do arquivo, e só aquele item é ignorado. O jogo abre.
+**Erros de dados** (um nó que exige outro que não existe, árvore em círculo) aparecem no log com o nome do arquivo, e só aquele item é ignorado, junto com os que dependem dele. O jogo abre.
 
 ## 16. Efeitos e telas por arquivo
 
@@ -386,7 +416,7 @@ Para garantir que nada ficou preso ao Magi, a jAPI é testada também com um mod
 
 1. **Pronta.** Caminho, maestria, nível, experiência, salvar e sincronizar.
 2. **Pronta.** Reservas, custos, esperas e modificadores.
-3. Nós, pontos, aprender, preparar e recolher.
+3. **Pronta.** Nós, pontos, aprender, preparar e recolher.
 4. Peças de tela por arquivo, poderes instantâneos e contínuos, barra e atalhos. **O mod ferreiro já roda aqui.**
 5. Tela da árvore e efeitos de partícula por arquivo.
 6. Registros.

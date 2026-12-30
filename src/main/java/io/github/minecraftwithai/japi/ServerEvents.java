@@ -1,5 +1,6 @@
 package io.github.minecraftwithai.japi;
 
+import io.github.minecraftwithai.japi.api.Nodes;
 import io.github.minecraftwithai.japi.command.JapiCommand;
 import io.github.minecraftwithai.japi.data.DefinitionLoader;
 import io.github.minecraftwithai.japi.network.JapiNetwork;
@@ -48,7 +49,11 @@ final class ServerEvents {
         List<ServerPlayer> players = event.getPlayer() != null ? List.of(event.getPlayer()) : event.getPlayerList().getPlayers();
         for (ServerPlayer player : players) {
             JapiNetwork.sendDefinitions(player);
-            PlayerData.of(player).ifPresent(PlayerData::markChanged);
+            PlayerData.of(player).ifPresent(data -> {
+                // The files may ask for more points than before.
+                Nodes.fit(player);
+                data.markChanged();
+            });
         }
     }
 

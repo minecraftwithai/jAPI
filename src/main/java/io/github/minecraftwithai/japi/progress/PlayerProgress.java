@@ -204,9 +204,8 @@ public final class PlayerProgress {
             return Optional.empty();
         }
         MasteryDefinition mastery = definitions.mastery(id).orElseThrow();
-        int highest = mastery.caps().stream().mapToInt(Integer::intValue).max().orElseThrow();
         MasteryState state = state(mastery);
-        state.level = Math.max(0, Math.min(level, highest));
+        state.level = Math.max(0, Math.min(level, mastery.highest()));
         state.experience = 0;
         changed = true;
         return Optional.of(before.storedLevel());

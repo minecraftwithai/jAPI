@@ -18,6 +18,7 @@ public final class PlayerData {
     private static final int VERSION = 1;
 
     private final PlayerProgress progress = new PlayerProgress();
+    private final PlayerNodes nodes = new PlayerNodes(progress);
     private final PlayerReserves reserves = new PlayerReserves();
     private final PlayerTimers timers = new PlayerTimers();
     /** The last modifiers the client heard of. Not saved. */
@@ -36,6 +37,10 @@ public final class PlayerData {
 
     public PlayerProgress progress() {
         return progress;
+    }
+
+    public PlayerNodes nodes() {
+        return nodes;
     }
 
     public PlayerReserves reserves() {
@@ -73,6 +78,7 @@ public final class PlayerData {
     public CompoundTag save() {
         CompoundTag tag = progress.save();
         tag.putInt("version", VERSION);
+        tag.put("nodes", nodes.save());
         tag.put("reserves", reserves.save());
         tag.put("timers", timers.save());
         return tag;
@@ -80,8 +86,25 @@ public final class PlayerData {
 
     public void load(CompoundTag tag) {
         progress.load(tag);
+        nodes.load(tag.getCompound("nodes"));
         reserves.load(tag.getCompound("reserves"));
         timers.load(tag.getCompound("timers"));
+    }
+
+    /** What the player became: paths, levels and nodes. */
+    public CompoundTag saveGrowth() {
+        CompoundTag tag = progress.saveForClient();
+        tag.put("nodes", nodes.save());
+        return tag;
+    }
+
+    public void loadGrowth(CompoundTag tag) {
+        progress.load(tag);
+        nodes.load(tag.getCompound("nodes"));
+    }
+
+    public boolean takeGrowthChanged() {
+        return progress.takeChanged() | nodes.takeChanged();
     }
 
     /** What changes all the time, apart from the rest so that the message is small. */
@@ -113,6 +136,7 @@ public final class PlayerData {
     /** The client starts from nothing: it must hear everything again. */
     public void markChanged() {
         progress.markChanged();
+        nodes.markChanged();
         reserves.markChanged();
         timers.markChanged();
         sentModifiers = null;

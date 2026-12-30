@@ -7,6 +7,8 @@ import io.github.minecraftwithai.japi.api.Combat;
 import io.github.minecraftwithai.japi.api.Cooldowns;
 import io.github.minecraftwithai.japi.api.MasteryView;
 import io.github.minecraftwithai.japi.api.Modifiers;
+import io.github.minecraftwithai.japi.api.NodeView;
+import io.github.minecraftwithai.japi.api.Nodes;
 import io.github.minecraftwithai.japi.api.Progression;
 import io.github.minecraftwithai.japi.api.ReserveView;
 import io.github.minecraftwithai.japi.api.Reserves;
@@ -75,6 +77,15 @@ final class ClientSelfTest {
                 () -> view().experience() == 10 && view().needed() == 100);
         step("levels", server(player -> Progression.setLevel(player, SPELLS, 18)),
                 () -> view().equals(new MasteryView(SPELLS, 1, 18, 14, 14, 0, 0)));
+        step("a node that can be learned", () -> { }, () -> node(LEVITATE).state() == NodeView.State.OPEN
+                && node(FIREBALL).state() == NodeView.State.SEALED && node(FORBIDDEN).state() == NodeView.State.HIDDEN
+                && Nodes.missing(game.player, FIREBALL).size() == 2);
+        step("the catalyst in the inventory", server(player -> player.getInventory().add(new ItemStack(Items.FEATHER))),
+                () -> Nodes.missing(game.player, LEVITATE).isEmpty());
+        step("learning takes it", server(player -> Nodes.learn(player, LEVITATE)), () -> node(LEVITATE).state() == NodeView.State.LEARNED
+                && game.player.getInventory().countItem(Items.FEATHER) == 0);
+        step("preparing", server(player -> Nodes.prepare(player, LEVITATE)), () -> Nodes.works(game.player, LEVITATE)
+                && Nodes.points(game.player, SPELLS).equals(new Nodes.Budget(14, 1)) && Nodes.slots(game.player, MAGE).equals(new Nodes.Budget(2, 1)));
         step("mana goes down", server(player -> Reserves.use(player, MANA, 100)), () -> near(mana().value(), 70, 3) && mana().max() == 170);
         step("mana comes back", () -> { }, () -> near(mana().value(), 76, 2));
         step("a cooldown counts by itself", server(player -> Cooldowns.start(player, FIREBALL, 60, List.of())),
@@ -105,7 +116,7 @@ final class ClientSelfTest {
         }, () -> game.level == null && ClientData.definitions().paths().isEmpty());
         step("coming back finds it saved", () -> game.createWorldOpenFlows().loadLevel(new TitleScreen(), WORLD),
                 () -> playing() && Progression.order(game.player, MAGE).equals(ORDER) && view().storedLevel() == 18
-                        && Reserves.get(game.player, MANA).isPresent());
+                        && Reserves.get(game.player, MANA).isPresent() && Nodes.works(game.player, LEVITATE));
         step("leaving the path", server(player -> Progression.leave(player, MAGE)),
                 () -> Progression.paths(game.player).isEmpty() && view().storedLevel() == 18 && view().activeLevel() == 0);
     }
@@ -150,6 +161,10 @@ final class ClientSelfTest {
 
     private static MasteryView view() {
         return Progression.mastery(Minecraft.getInstance().player, SPELLS).orElseThrow();
+    }
+
+    private static NodeView node(ResourceLocation id) {
+        return Nodes.get(Minecraft.getInstance().player, id).orElseThrow();
     }
 
     private static ReserveView mana() {

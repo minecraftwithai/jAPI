@@ -8,10 +8,11 @@ O projeto inteiro está em [jAPI.md](jAPI.md). O primeiro mod a usá-la é o [Ma
 
 - **Etapa 1:** caminhos, maestrias, posições, níveis e experiência.
 - **Etapa 2:** reservas (como mana e calor), custos, esperas, combate e modificadores.
+- **Etapa 3:** nós da árvore, pontos, aprender com catalisador, preparar e recolher.
 
 Tudo fica salvo no jogador e chega ao cliente.
 
-O mod escreve os arquivos em `data/<mod>/japi/`, nas pastas `path/`, `mastery/` e `reserve/` (formato na seção 15 do [jAPI.md](jAPI.md)). Em Java:
+O mod escreve os arquivos em `data/<mod>/japi/`, nas pastas `path/`, `mastery/`, `reserve/` e `node/` (formato na seção 15 do [jAPI.md](jAPI.md)). Em Java:
 
 ```java
 Progression.enter(player, WIZARD, List.of(MAGIC, POTIONS, TRANSMUTATION)); // da principal à terciária
@@ -24,7 +25,15 @@ Reserves.get(player, MANA);                        // valor e máximo, nos dois 
 Costs.pay(player, cost, CostContext.of(FIREBALL, FIRE)); // tudo ou nada; devolve o que falta
 Cooldowns.start(player, FIREBALL, 100, Set.of(FIRE));
 Combat.isFighting(player);
+
+Nodes.learn(player, SHRINK);                       // confere tudo e gasta o catalisador
+Nodes.prepare(player, SHRINK);                     // segura pontos do nível
+Nodes.collect(player, SHRINK);                     // devolve os pontos, no limite do dia
+Nodes.works(player, SHRINK);                       // vale agora? nos dois lados
+Nodes.missing(player, SHRINK);                     // o que falta, em texto
 ```
+
+Onde se pode aprender, preparar ou recolher (um altar, por exemplo) é o mod quem decide: ele chama `Nodes` dali.
 
 Um item, armadura ou passiva muda números respondendo a um aviso. A jAPI pergunta de novo a cada uso, então tirar o item acaba com o efeito na hora:
 
@@ -37,7 +46,7 @@ static void onModifiers(GatherModifiersEvent event) {
 }
 ```
 
-Avisos, no barramento do Forge: `PathEvent.Entering` (pode cancelar), `Entered`, `Left` e `Reordered`; `MasteryLevelEvent`; `ReserveEvent.Exhausted` e `Rested`; `GatherModifiersEvent`.
+Avisos, no barramento do Forge: `PathEvent.Entering` (pode cancelar), `Entered`, `Left` e `Reordered`; `MasteryLevelEvent`; `ReserveEvent.Exhausted` e `Rested`; `NodeEvent.Learning` (pode cancelar), `Discovered`, `Learned`, `Prepared` e `Collected`; `GatherModifiersEvent`.
 
 ## Comando
 
@@ -50,9 +59,12 @@ Para quem tem permissão de operador:
 /japi order <jogador> <caminho> <maestrias na ordem>
 /japi level <jogador> <maestria> <nível>
 /japi xp <jogador> <maestria> <valor> [fonte]
+/japi node discover|learn|give|prepare|collect|forget <jogador> <nó>
 /japi reserve <jogador> <reserva> <valor> [chave]
 /japi ready <jogador>            (acaba com as esperas)
 ```
+
+`node learn` segue as regras e gasta o catalisador; `node give` ensina de presente.
 
 ## Compilar e testar
 

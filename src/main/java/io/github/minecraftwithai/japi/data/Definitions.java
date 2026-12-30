@@ -3,20 +3,23 @@ package io.github.minecraftwithai.japi.data;
 import com.google.gson.JsonElement;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import net.minecraft.resources.ResourceLocation;
 
 /** Everything the data packs say. It never changes: a reload makes another one. */
 public final class Definitions {
-    /** The kinds of file, in the order they are read: each one may only point to those before it. */
+    /** The kinds of file, in the order they are read: each one may only point to those before it, and nodes to nodes. */
     public enum Kind {
-        MASTERY, PATH, RESERVE;
+        MASTERY, PATH, RESERVE, NODE;
 
         /** Under {@code data/<mod>/}. */
         public String folder() {
@@ -41,6 +44,7 @@ public final class Definitions {
     private final Map<ResourceLocation, PathDefinition> paths = new TreeMap<>();
     private final Map<ResourceLocation, MasteryDefinition> masteries = new TreeMap<>();
     private final Map<ResourceLocation, ReserveDefinition> reserves = new TreeMap<>();
+    private final Map<ResourceLocation, NodeDefinition> nodes = new TreeMap<>();
     private final Map<ResourceLocation, PathDefinition> pathOfMastery = new HashMap<>();
     private final Map<Kind, Map<ResourceLocation, JsonElement>> files = new EnumMap<>(Kind.class);
 
@@ -55,6 +59,7 @@ public final class Definitions {
                 case MASTERY -> (id, json) -> all.masteries.put(id, MasteryDefinition.read(id, json));
                 case PATH -> all::readPath;
                 case RESERVE -> all::readReserve;
+                case NODE -> all::readNode;
             };
             Map<ResourceLocation, JsonElement> accepted = new TreeMap<>();
             new TreeMap<>(files.getOrDefault(kind, Map.of())).forEach((id, json) -> {
@@ -65,6 +70,10 @@ public final class Definitions {
                     problems.report(file(kind, id), e.getMessage());
                 }
             });
+            if (kind == Kind.NODE) {
+                all.dropLostNodes(problems);
+                accepted.keySet().retainAll(all.nodes.keySet());
+            }
             all.files.put(kind, Collections.unmodifiableMap(accepted));
         }
         for (ResourceLocation mastery : all.masteries.keySet()) {
@@ -104,6 +113,65 @@ public final class Definitions {
         reserves.put(id, reserve);
     }
 
+    private void readNode(ResourceLocation id, JsonElement json) throws DataException {
+        NodeDefinition node = NodeDefinition.read(id, json);
+        MasteryDefinition mastery = masteries.get(node.mastery());
+        if (mastery == null || !pathOfMastery.containsKey(node.mastery())) {
+            throw new DataException("the mastery " + node.mastery() + " does not exist, has a problem or is in no path");
+        }
+        if (node.level() > mastery.highest()) {
+            throw new DataException("it asks for level " + node.level() + ", and " + mastery.id() + " stops at " + mastery.highest());
+        }
+        if (node.points() > mastery.highest() * mastery.points()) {
+            throw new DataException("it asks for " + node.points() + " points, and " + mastery.id() + " gives at most "
+                    + mastery.highest() * mastery.points());
+        }
+        nodes.put(id, node);
+    }
+
+    /** Nodes point to each other, so they are checked together: leaving one out may leave out others. */
+    private void dropLostNodes(Problems problems) {
+        boolean again = true;
+        while (again) {
+            Map<ResourceLocation, String> lost = new TreeMap<>();
+            nodes.values().forEach(node -> lostReason(node).ifPresent(reason -> lost.put(node.id(), reason)));
+            if (lost.isEmpty()) {
+                nodes.values().stream().filter(node -> leadsTo(node.id(), node.id(), new HashSet<>()))
+                        .forEach(node -> lost.put(node.id(), "it asks for itself, through the nodes it requires"));
+            }
+            lost.forEach((id, reason) -> {
+                nodes.remove(id);
+                problems.report(file(Kind.NODE, id), reason);
+            });
+            again = !lost.isEmpty();
+        }
+    }
+
+    private Optional<String> lostReason(NodeDefinition node) {
+        for (ResourceLocation id : node.before()) {
+            NodeDefinition before = nodes.get(id);
+            if (before == null) {
+                return Optional.of("the node " + id + " does not exist, or its file has a problem");
+            }
+            if (pathOfMastery.get(before.mastery()) != pathOfMastery.get(node.mastery())) {
+                return Optional.of("the node " + id + " is of another path");
+            }
+            if (node.upgrades().filter(id::equals).isPresent() && before.kind() == NodeDefinition.Kind.UPGRADE) {
+                return Optional.of("the node " + id + " is an upgrade too: point 'upgrades' to the power, and 'requires' to it");
+            }
+        }
+        return Optional.empty();
+    }
+
+    private boolean leadsTo(ResourceLocation from, ResourceLocation to, Set<ResourceLocation> seen) {
+        for (ResourceLocation before : nodes.get(from).before()) {
+            if (before.equals(to) || seen.add(before) && leadsTo(before, to, seen)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static String file(Kind kind, ResourceLocation id) {
         return id.getNamespace() + ":" + kind.folder() + "/" + id.getPath() + ".json";
     }
@@ -118,6 +186,10 @@ public final class Definitions {
 
     public Optional<ReserveDefinition> reserve(ResourceLocation id) {
         return Optional.ofNullable(reserves.get(id));
+    }
+
+    public Optional<NodeDefinition> node(ResourceLocation id) {
+        return Optional.ofNullable(nodes.get(id));
     }
 
     public Optional<PathDefinition> pathOf(ResourceLocation mastery) {
@@ -138,6 +210,16 @@ public final class Definitions {
 
     public Collection<ReserveDefinition> reserves() {
         return Collections.unmodifiableCollection(reserves.values());
+    }
+
+    public Collection<NodeDefinition> nodes() {
+        return Collections.unmodifiableCollection(nodes.values());
+    }
+
+    /** The nodes of a mastery, from the lowest level. */
+    public List<NodeDefinition> nodesOf(ResourceLocation mastery) {
+        return nodes.values().stream().filter(node -> node.mastery().equals(mastery))
+                .sorted(Comparator.comparingInt(NodeDefinition::level)).toList();
     }
 
     /** The files that were accepted, to send to the clients: they read them with the same rules. */

@@ -26,6 +26,13 @@ public final class TestMod {
     static final ResourceLocation HEAT = id("heat");
     static final ResourceLocation FIREBALL = id("fireball");
     static final ResourceLocation FIRE = id("fire");
+    static final ResourceLocation LEVITATE = id("levitate");
+    static final ResourceLocation LAVA = id("lava");
+    static final ResourceLocation SMOKE = id("smoke");
+    static final ResourceLocation STORM = id("storm");
+    static final ResourceLocation CALM_MIND = id("calm_mind");
+    static final ResourceLocation FORBIDDEN = id("forbidden");
+    static final ResourceLocation BREW = id("brew");
 
     /** Who holds a blaze rod pays 20% less for fire, as the wand of a mod would do. */
     public TestMod() {
