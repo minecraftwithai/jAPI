@@ -3,9 +3,15 @@ package io.github.minecraftwithai.japi.testmod;
 import static io.github.minecraftwithai.japi.testmod.TestMod.*;
 
 import com.mojang.logging.LogUtils;
+import io.github.minecraftwithai.japi.api.Combat;
+import io.github.minecraftwithai.japi.api.Cooldowns;
 import io.github.minecraftwithai.japi.api.MasteryView;
+import io.github.minecraftwithai.japi.api.Modifiers;
 import io.github.minecraftwithai.japi.api.Progression;
-import io.github.minecraftwithai.japi.client.ClientProgress;
+import io.github.minecraftwithai.japi.api.ReserveView;
+import io.github.minecraftwithai.japi.api.Reserves;
+import io.github.minecraftwithai.japi.api.Stat;
+import io.github.minecraftwithai.japi.client.ClientData;
 import io.github.minecraftwithai.japi.data.Definitions;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -18,6 +24,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -59,17 +68,26 @@ final class ClientSelfTest {
         Minecraft game = Minecraft.getInstance();
         step("the title screen", () -> { }, () -> game.screen instanceof TitleScreen && game.getOverlay() == null);
         step("a new world, with the data and no path", ClientSelfTest::createWorld,
-                () -> playing() && ClientProgress.definitions().paths().size() == 2 && Progression.paths(game.player).isEmpty());
+                () -> playing() && ClientData.definitions().paths().size() == 2 && Progression.paths(game.player).isEmpty());
         step("entering a path", server(player -> Progression.enter(player, MAGE, ORDER)),
                 () -> Progression.isIn(game.player, MAGE) && Progression.order(game.player, MAGE).equals(ORDER));
         step("experience", server(player -> Progression.giveExperience(player, SPELLS, CAST)),
                 () -> view().experience() == 10 && view().needed() == 100);
         step("levels", server(player -> Progression.setLevel(player, SPELLS, 18)),
                 () -> view().equals(new MasteryView(SPELLS, 1, 18, 14, 14, 0, 0)));
+        step("mana goes down", server(player -> Reserves.use(player, MANA, 100)), () -> near(mana().value(), 70, 3) && mana().max() == 170);
+        step("mana comes back", () -> { }, () -> near(mana().value(), 76, 2));
+        step("a cooldown counts by itself", server(player -> Cooldowns.start(player, FIREBALL, 60, List.of())),
+                () -> Cooldowns.left(game.player, FIREBALL) > 0 && Cooldowns.part(game.player, FIREBALL) < 0.5);
+        step("and ends", () -> { }, () -> Cooldowns.ready(game.player, FIREBALL));
+        step("a fight", server(Combat::fight), () -> Combat.isFighting(game.player));
+        step("the fight ends", () -> { }, () -> !Combat.isFighting(game.player));
+        step("a modifier from the hand", server(player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BLAZE_ROD))),
+                () -> Modifiers.of(game.player).apply(Stat.COST, 10, FIRE) == 8);
         step("a reload", () -> {
-            oldDefinitions = ClientProgress.definitions();
+            oldDefinitions = ClientData.definitions();
             server(player -> player.server.reloadResources(player.server.getPackRepository().getSelectedIds())).run();
-        }, () -> ClientProgress.definitions() != oldDefinitions && view().activeLevel() == 14);
+        }, () -> ClientData.definitions() != oldDefinitions && view().activeLevel() == 14);
         step("death", () -> {
             before = game.player;
             server(ServerPlayer::kill).run();
@@ -84,9 +102,10 @@ final class ClientSelfTest {
         step("leaving the world forgets it", () -> {
             game.level.disconnect();
             game.clearLevel(new TitleScreen());
-        }, () -> game.level == null && ClientProgress.definitions().paths().isEmpty());
+        }, () -> game.level == null && ClientData.definitions().paths().isEmpty());
         step("coming back finds it saved", () -> game.createWorldOpenFlows().loadLevel(new TitleScreen(), WORLD),
-                () -> playing() && Progression.order(game.player, MAGE).equals(ORDER) && view().storedLevel() == 18);
+                () -> playing() && Progression.order(game.player, MAGE).equals(ORDER) && view().storedLevel() == 18
+                        && Reserves.get(game.player, MANA).isPresent());
         step("leaving the path", server(player -> Progression.leave(player, MAGE)),
                 () -> Progression.paths(game.player).isEmpty() && view().storedLevel() == 18 && view().activeLevel() == 0);
     }
@@ -131,6 +150,14 @@ final class ClientSelfTest {
 
     private static MasteryView view() {
         return Progression.mastery(Minecraft.getInstance().player, SPELLS).orElseThrow();
+    }
+
+    private static ReserveView mana() {
+        return Reserves.get(Minecraft.getInstance().player, MANA).orElseThrow();
+    }
+
+    private static boolean near(double number, double expected, double distance) {
+        return Math.abs(number - expected) <= distance;
     }
 
     private static Runnable server(Consumer<ServerPlayer> action) {

@@ -112,7 +112,10 @@ Um poder tem ícone, custo, espera, requisitos e um efeito. Os jeitos de dispara
 **Ordem da conferência, sempre no servidor:** caminho ativo → preparado → não lacrado → sem espera → condições do mod → regras do mundo → custo. Só então gasta e dispara. Se algo falha, nada é gasto e o jogador vê o motivo.
 
 - O custo aceita várias partes: reserva, item, vida, fome ou uma conta própria ("40 + distância").
-- A espera é por poder ou por grupo.
+- Desconto e aumento valem para o que sai das reservas. Item, vida e fome de um custo não mudam.
+- O custo de vida nunca mata, e o de item nunca tira o que está vestido.
+- No modo criativo ninguém paga.
+- A espera é por poder ou por grupo. Ela só corre com o jogador no mundo: sair e voltar não a termina.
 - **Modificadores** mudam custo, força, alcance, duração e espera. Cada um tem origem e **grupo**. No mesmo grupo vale só o maior, ou o de maior prioridade; em grupos diferentes, somam. É assim que um item e uma armadura não dão o mesmo desconto duas vezes.
 - **Efeito por nível:** o poder lê o nível ativo e muda de faixa sozinho.
 - O que o poder cria (bloco, ferramenta, criatura) pode ser **temporário**, com dono e prazo. A jAPI remove no fim, mesmo se o jogador saiu.
@@ -136,7 +139,9 @@ Um poder tem ícone, custo, espera, requisitos e um efeito. Os jeitos de dispara
 
 - Uma reserva pode ser do personagem ou **de cada coisa** (uma carga para cada espécie).
 - Recuperações de fontes diferentes: o mod diz se somam ou se vale a maior. O padrão é a maior.
-- **Em combate** é da jAPI: começa ao causar ou levar dano e termina depois de 8 segundos sem nenhum dos dois. O mod pode mudar o tempo.
+- **Em combate** é da jAPI: começa ao causar ou levar dano e termina depois de 8 segundos sem nenhum dos dois. O mod pode mudar o tempo. Só conta golpe de alguém: queda, fogo e fome não são combate.
+- A reserva dorme com o caminho: fora dele, não aparece, não gasta e não recupera.
+- Cheia, ela continua cheia quando o máximo cresce.
 - Bônus permanente no máximo é guardado com a origem, para não ser ganho duas vezes.
 
 ## 8. Guardados
@@ -202,7 +207,7 @@ Valem para todo poder, e o mod não consegue pular por engano:
 - **Estrago:** explosão, lava, água e fogo respeitam a regra de estrago do mundo e uma chave no arquivo de configuração.
 - **Terreno protegido:** o poder pergunta antes de quebrar ou colocar bloco, como se o jogador tivesse feito com a mão.
 - **Protegidos:** listas por marcador (*tag*): quem não pode morrer, ser capturado, invocado, possuído ou copiado. O mod preenche as listas; o servidor pode mudar.
-- Todo número importante aparece na configuração do servidor.
+- Todo número importante aparece na configuração do servidor. Já existem o tempo de combate e os multiplicadores de experiência, custo, recuperação e espera, em `serverconfig/japi-server.toml` de cada mundo.
 
 ## 14. Salvar, morrer e trocar de mundo
 
@@ -227,7 +232,7 @@ data/<mod>/japi/
   mastery/     maestrias, tetos e curva
   node/        nós da árvore
   power/       poderes: custo, espera, jeito de disparar
-  resource/    reservas
+  reserve/     reservas
   form/        formas
   journal/     registros
   set/         conjuntos de equipamento
@@ -267,6 +272,8 @@ O caminho e uma maestria (**já funcionam**):
 { "masteries": ["magi:magic", "magi:potions", "magi:transmutation"], "exclusive": false }
 ```
 
+O caminho também aceita `combat_seconds`, o tempo de combate de quem está nele.
+
 ```json
 {
   "caps": [20, 14, 7],
@@ -287,7 +294,47 @@ O caminho e uma maestria (**já funcionam**):
 | `repeat` | `drop`: quanto cada uso tira do próximo. `minimum`: o mínimo que ele vale. `recover`: ticks para voltar do mínimo ao normal | Não cansa |
 | `sources` | Quanto cada fonte vale (`amount`), o limite por dia (`per_day`) e, se quiser, um `repeat` só dela | A fonte segue o `repeat` da maestria, e o mod diz o valor |
 
-Os nomes vêm do arquivo de idioma: `path.<mod>.<nome>` e `mastery.<mod>.<nome>`.
+Uma reserva (**já funciona**):
+
+```json
+{
+  "path": "magi:wizard",
+  "max": { "base": 30, "per_level": { "magi:magic": 10 } },
+  "recovery": [
+    { "amount": 1, "when": "japi:calm" },
+    { "amount": 0.25, "when": "japi:combat" }
+  ]
+}
+```
+
+| Campo da reserva | O que diz | Se faltar |
+|---|---|---|
+| `path` | O caminho dono dela | Erro |
+| `max` | Um número, ou `base` mais tanto por nível ativo de cada maestria | Erro |
+| `use` | `spend` gasta (mana); `fill` enche (calor) | `spend` |
+| `at_limit` | `block`: o uso que não cabe é recusado. `allow`: vai até o limite e para. O aviso sai nos dois | `block` |
+| `start` | Com quanto começa, de 0 a 1 | Em repouso: cheia para `spend`, vazia para `fill` |
+| `recovery` | Quanto volta por segundo e quando | Não volta sozinha |
+| `recovery_mix` | `highest`: vale a maior. `sum`: somam | `highest` |
+| `keyed` | Um número para cada coisa, como cada espécie | `false` |
+
+Condições prontas: `japi:always`, `calm`, `combat`, `on_ground`, `in_water`, `wet` (água ou chuva) e `in_lava`. O mod registra as dele em Java.
+
+Um custo, que cada poder terá no próprio arquivo:
+
+```json
+{
+  "magi:mana": { "base": 40, "per": { "distance": 1 } },
+  "magi:essence": { "base": 1, "key": "minecraft:wolf" },
+  "japi:item": { "item": "minecraft:paper", "count": 2 },
+  "japi:health": 2,
+  "japi:food": 1
+}
+```
+
+Um número sozinho também serve: `"magi:mana": 25`. Em `per`, o mod informa o valor na hora do uso.
+
+Os nomes vêm do arquivo de idioma: `path.<mod>.<nome>`, `mastery.<mod>.<nome>` e `reserve.<mod>.<nome>`.
 
 Em Java, o mod registra `magi:shrink` e recebe quem usou, o nível ativo e os `values`, já com os modificadores. Tempos em ticks: 20 por segundo.
 
@@ -338,7 +385,7 @@ Para garantir que nada ficou preso ao Magi, a jAPI é testada também com um mod
 ## Ordem para construir
 
 1. **Pronta.** Caminho, maestria, nível, experiência, salvar e sincronizar.
-2. Reservas, custos, esperas e modificadores.
+2. **Pronta.** Reservas, custos, esperas e modificadores.
 3. Nós, pontos, aprender, preparar e recolher.
 4. Peças de tela por arquivo, poderes instantâneos e contínuos, barra e atalhos. **O mod ferreiro já roda aqui.**
 5. Tela da árvore e efeitos de partícula por arquivo.

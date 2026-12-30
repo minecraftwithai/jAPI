@@ -1,17 +1,17 @@
 package io.github.minecraftwithai.japi.api;
 
+import io.github.minecraftwithai.japi.JapiConfig;
 import io.github.minecraftwithai.japi.api.event.MasteryLevelEvent;
 import io.github.minecraftwithai.japi.api.event.PathEvent;
-import io.github.minecraftwithai.japi.client.ClientProgress;
 import io.github.minecraftwithai.japi.data.DefinitionLoader;
 import io.github.minecraftwithai.japi.data.Definitions;
 import io.github.minecraftwithai.japi.data.PathDefinition;
 import io.github.minecraftwithai.japi.progress.Clock;
+import io.github.minecraftwithai.japi.progress.PlayerData;
 import io.github.minecraftwithai.japi.progress.PlayerProgress;
-import io.github.minecraftwithai.japi.progress.ProgressCapability;
+import io.github.minecraftwithai.japi.progress.Side;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BiFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -30,23 +30,23 @@ public final class Progression {
     // Reading
 
     public static boolean isIn(Player player, ResourceLocation path) {
-        return read(player, (progress, definitions) -> progress.isIn(definitions, path)).orElse(false);
+        return Side.read(player, (data, definitions) -> data.progress().isIn(definitions, path)).orElse(false);
     }
 
     /** The paths the player is in now. The ones that sleep are not here. */
     public static List<ResourceLocation> paths(Player player) {
-        return read(player, (progress, definitions) ->
-                progress.activePaths(definitions).stream().map(PathDefinition::id).toList()).orElse(List.of());
+        return Side.read(player, (data, definitions) ->
+                data.progress().activePaths(definitions).stream().map(PathDefinition::id).toList()).orElse(List.of());
     }
 
     /** The masteries of a path, from the first position to the last. Empty if no data file has the path. */
     public static List<ResourceLocation> order(Player player, ResourceLocation path) {
-        return read(player, (progress, definitions) -> definitions.path(path).map(progress::order).orElse(List.of()))
+        return Side.read(player, (data, definitions) -> definitions.path(path).map(data.progress()::order).orElse(List.of()))
                 .orElse(List.of());
     }
 
     public static Optional<MasteryView> mastery(Player player, ResourceLocation mastery) {
-        return read(player, (progress, definitions) -> progress.mastery(definitions, mastery)).flatMap(view -> view);
+        return Side.read(player, (data, definitions) -> data.progress().mastery(definitions, mastery)).flatMap(view -> view);
     }
 
     /** The level that counts for rules: 0 for who is not in the path. */
@@ -107,7 +107,8 @@ public final class Progression {
     /** The same with an amount of the mod. The repetition and the limit of the source still count. */
     public static ExperienceResult giveExperience(ServerPlayer player, ResourceLocation mastery, ResourceLocation source,
                                                   double amount) {
-        ExperienceResult result = progress(player).give(definitions(), mastery, source, amount, Clock.of(player.server));
+        ExperienceResult result = progress(player).give(definitions(), mastery, source, amount * JapiConfig.experience(),
+                Clock.of(player.server));
         if (result.leveledUp()) {
             MinecraftForge.EVENT_BUS.post(new MasteryLevelEvent(player, mastery, result.oldLevel(), result.newLevel()));
         }
@@ -143,21 +144,11 @@ public final class Progression {
         return before.isPresent();
     }
 
-    private static <T> Optional<T> read(Player player, BiFunction<PlayerProgress, Definitions, T> question) {
-        if (player instanceof ServerPlayer server) {
-            return ProgressCapability.of(server).map(progress -> question.apply(progress, definitions()));
-        }
-        return player.isLocalPlayer()
-                ? Optional.of(question.apply(ClientProgress.progress(), ClientProgress.definitions()))
-                : Optional.empty();
-    }
-
     private static Definitions definitions() {
         return DefinitionLoader.current();
     }
 
     private static PlayerProgress progress(ServerPlayer player) {
-        return ProgressCapability.of(player).orElseThrow(() -> new IllegalStateException(
-                "the player was removed: change the progress of the one that took its place"));
+        return PlayerData.require(player).progress();
     }
 }

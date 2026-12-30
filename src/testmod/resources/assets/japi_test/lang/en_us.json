@@ -4,5 +4,8 @@
   "mastery.japi_test.shapes": "Shapes",
   "mastery.japi_test.spells": "Spells",
   "path.japi_test.mage": "Mage",
-  "path.japi_test.smith": "Smith"
+  "path.japi_test.smith": "Smith",
+  "reserve.japi_test.essence": "Essence",
+  "reserve.japi_test.heat": "Heat",
+  "reserve.japi_test.mana": "Mana"
 }

@@ -1,0 +1,8 @@
+{
+  "path": "japi_test:mage",
+  "max": { "base": 30, "per_level": { "japi_test:spells": 10 } },
+  "recovery": [
+    { "amount": 1, "when": "japi:calm" },
+    { "amount": 0.25, "when": "japi:combat" }
+  ]
+}

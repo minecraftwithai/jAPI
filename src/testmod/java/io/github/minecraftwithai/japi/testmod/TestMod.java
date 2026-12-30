@@ -1,6 +1,11 @@
 package io.github.minecraftwithai.japi.testmod;
 
+import io.github.minecraftwithai.japi.api.Modifier;
+import io.github.minecraftwithai.japi.api.Stat;
+import io.github.minecraftwithai.japi.api.event.GatherModifiersEvent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
 
 /** A mod that uses jAPI as any other would: a mage with three positions and a smith with none. */
@@ -16,6 +21,20 @@ public final class TestMod {
     static final ResourceLocation FORGE = id("forge");
     static final ResourceLocation CAST = id("cast");
     static final ResourceLocation HAMMER = id("hammer");
+    static final ResourceLocation MANA = id("mana");
+    static final ResourceLocation ESSENCE = id("essence");
+    static final ResourceLocation HEAT = id("heat");
+    static final ResourceLocation FIREBALL = id("fireball");
+    static final ResourceLocation FIRE = id("fire");
+
+    /** Who holds a blaze rod pays 20% less for fire, as the wand of a mod would do. */
+    public TestMod() {
+        MinecraftForge.EVENT_BUS.addListener((GatherModifiersEvent event) -> {
+            if (event.getEntity().getMainHandItem().is(Items.BLAZE_ROD)) {
+                event.add(Modifier.percent(id("ember_wand"), Stat.COST, -0.2).onlyFor(FIRE));
+            }
+        });
+    }
 
     static ResourceLocation id(String name) {
         return ResourceLocation.fromNamespaceAndPath(ID, name);

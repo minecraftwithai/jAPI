@@ -1,0 +1,1 @@
+{ "path": "japi_test:mage", "max": 10, "recovery": [{ "amount": 1, "when": "japi_test:nobody" }] }

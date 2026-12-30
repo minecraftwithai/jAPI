@@ -1,11 +1,14 @@
 {
   "commands.japi.bad_id": "\"%s\" is not an id such as mod:name",
   "commands.japi.entered": "%s entered the path %s",
+  "commands.japi.info.keyed_reserve": "%s of %s: %s of %s",
   "commands.japi.info.mastery": "%s: level %s of %s (earned: %s), experience %s of %s",
   "commands.japi.info.none": "%s is in no path",
   "commands.japi.info.path": "%s, path %s:",
+  "commands.japi.info.reserve": "%s: %s of %s",
   "commands.japi.left": "%s left the path %s; the levels stay saved",
   "commands.japi.level": "%s now has %s at level %s, and level %s counts",
+  "commands.japi.no_reserve": "The player does not have this reserve now, or the key is missing or not wanted",
   "commands.japi.not_in_path": "The player is not in the path of this mastery",
   "commands.japi.path.already_in": "The player is already in this path",
   "commands.japi.path.canceled": "Another mod did not allow it",
@@ -13,9 +16,17 @@
   "commands.japi.path.not_in": "The player is not in this path",
   "commands.japi.path.unknown_path": "No data pack has this path",
   "commands.japi.path.wrong_order": "The order must have each mastery of the path once",
+  "commands.japi.ready": "%s has nothing to wait for (%s cleared)",
   "commands.japi.reordered": "%s changed the order of the path %s",
+  "commands.japi.reserve": "%s now has %s at %s of %s",
   "commands.japi.xp.at_cap": "%s got nothing: %s is at the highest level of its position",
   "commands.japi.xp.day_limit": "%s got nothing: this source of %s gave all it can today",
   "commands.japi.xp.given": "%s got experience of %s: %s (level %s)",
-  "commands.japi.xp.worth_nothing": "%s got nothing: this source of %s is worth nothing now"
+  "commands.japi.xp.worth_nothing": "%s got nothing: this source of %s is worth nothing now",
+  "japi.cost.food": "You are too hungry",
+  "japi.cost.health": "You do not have enough health",
+  "japi.cost.item": "Missing %s × %s",
+  "japi.cost.number": "The cost of %s asks for \"%s\", which the mod does not say",
+  "japi.cost.reserve": "Not enough: %s",
+  "japi.cost.reserve_full": "At the limit: %s"
 }
