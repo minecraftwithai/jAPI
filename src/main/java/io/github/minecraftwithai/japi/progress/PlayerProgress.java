@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.function.BiConsumer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -29,8 +28,6 @@ import net.minecraft.resources.ResourceLocation;
  * <p>What is saved under an id stays there even when no data file has it: if the mod comes back, so does the progress.
  */
 public final class PlayerProgress {
-    /** Of the saved format. Add one when it changes, and convert the old one in {@link #load}. */
-    private static final int VERSION = 1;
     /** Fractions of experience must not hold a level back because of how doubles add up. */
     private static final double EPSILON = 1e-6;
 
@@ -277,7 +274,6 @@ public final class PlayerProgress {
             masteriesTag.put(id.toString(), tag);
         });
         CompoundTag tag = new CompoundTag();
-        tag.putInt("version", VERSION);
         tag.put("paths", pathsTag);
         tag.put("masteries", masteriesTag);
         return tag;
@@ -287,7 +283,7 @@ public final class PlayerProgress {
     public void load(CompoundTag tag) {
         paths.clear();
         masteries.clear();
-        each(tag.getCompound("paths"), (id, saved) -> {
+        Tags.each(tag.getCompound("paths"), (id, saved) -> {
             PathState state = new PathState();
             state.active = saved.getBoolean("active");
             state.order = saved.getList("order", Tag.TAG_STRING).stream()
@@ -295,22 +291,13 @@ public final class PlayerProgress {
                     .distinct().toList();
             paths.put(id, state);
         });
-        each(tag.getCompound("masteries"), (id, saved) -> {
+        Tags.each(tag.getCompound("masteries"), (id, saved) -> {
             MasteryState state = new MasteryState();
             state.level = saved.getInt("level");
             state.experience = saved.getDouble("experience");
-            each(saved.getCompound("sources"), (source, memory) -> state.sources.put(source, SourceMemory.load(memory)));
+            Tags.each(saved.getCompound("sources"), (source, memory) -> state.sources.put(source, SourceMemory.load(memory)));
             masteries.put(id, state);
         });
         changed = true;
-    }
-
-    private static void each(CompoundTag tag, BiConsumer<ResourceLocation, CompoundTag> action) {
-        for (String key : tag.getAllKeys()) {
-            ResourceLocation id = ResourceLocation.tryParse(key);
-            if (id != null) {
-                action.accept(id, tag.getCompound(key));
-            }
-        }
     }
 }

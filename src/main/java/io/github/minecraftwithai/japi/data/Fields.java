@@ -79,10 +79,62 @@ final class Fields {
         return List.copyOf(values);
     }
 
+    ResourceLocation id(String name) throws DataException {
+        JsonElement element = get(name);
+        ResourceLocation id = element instanceof JsonPrimitive value && value.isString() ? parse(value.getAsString()) : null;
+        if (id == null) {
+            throw new DataException("'" + path(name) + "' must be an id such as \"mod:name\", not " + element);
+        }
+        return id;
+    }
+
+    /** One of some words. */
+    String word(String name, String fallback, String... words) throws DataException {
+        if (!has(name)) {
+            return fallback;
+        }
+        if (json.get(name) instanceof JsonPrimitive value && value.isString() && List.of(words).contains(value.getAsString())) {
+            return value.getAsString();
+        }
+        throw new DataException("'" + path(name) + "' must be one of " + List.of(words) + ", not " + json.get(name));
+    }
+
+    /** The objects of a list, which may be empty. */
+    List<Fields> objects(String name) throws DataException {
+        JsonElement list = get(name);
+        if (!list.isJsonArray()) {
+            throw new DataException("'" + path(name) + "' must be a list");
+        }
+        List<Fields> values = new ArrayList<>();
+        for (JsonElement element : list.getAsJsonArray()) {
+            values.add(of(element, path(name) + "[" + values.size() + "]"));
+        }
+        return values;
+    }
+
+    /** Numbers under ids: {@code {"mod:name": 10}}. */
+    Map<ResourceLocation, Double> numbersById(double min, double max) throws DataException {
+        Map<ResourceLocation, Double> values = new LinkedHashMap<>();
+        for (String name : json.keySet()) {
+            ResourceLocation id = id(name, where);
+            values.put(id, number(name, min, max));
+        }
+        return values;
+    }
+
+    /** Numbers under any name: {@code {"distance": 1.5}}. */
+    Map<String, Double> numbersByName(double min, double max) throws DataException {
+        Map<String, Double> values = new LinkedHashMap<>();
+        for (String name : json.keySet()) {
+            values.put(name, number(name, min, max));
+        }
+        return values;
+    }
+
     List<ResourceLocation> ids(String name) throws DataException {
         List<ResourceLocation> values = new ArrayList<>();
         for (JsonElement element : array(name)) {
-            ResourceLocation id = element instanceof JsonPrimitive value && value.isString() ? id(value.getAsString()) : null;
+            ResourceLocation id = element instanceof JsonPrimitive value && value.isString() ? parse(value.getAsString()) : null;
             if (id == null) {
                 throw new DataException("'" + path(name) + "' must have ids such as \"mod:name\", not " + element);
             }
@@ -94,15 +146,20 @@ final class Fields {
         return List.copyOf(values);
     }
 
+    /** Every name of the object, which must be ids. */
+    List<ResourceLocation> names() throws DataException {
+        List<ResourceLocation> names = new ArrayList<>();
+        for (String name : json.keySet()) {
+            names.add(id(name, where));
+        }
+        return names;
+    }
+
     /** The fields whose names are ids: {@code {"mod:name": {...}}}. */
     Map<ResourceLocation, Fields> byId() throws DataException {
         Map<ResourceLocation, Fields> values = new LinkedHashMap<>();
         for (String name : json.keySet()) {
-            ResourceLocation id = id(name);
-            if (id == null) {
-                throw new DataException("'" + where + "' must have ids such as \"mod:name\", not \"" + name + "\"");
-            }
-            values.put(id, object(name));
+            values.put(id(name, where), object(name));
         }
         return values;
     }
@@ -129,8 +186,17 @@ final class Fields {
         return where.isEmpty() ? name : where + "." + name;
     }
 
+    private static ResourceLocation id(String text, String where) throws DataException {
+        ResourceLocation id = parse(text);
+        if (id == null) {
+            throw new DataException((where.isEmpty() ? "the file" : "'" + where + "'")
+                    + " must have ids such as \"mod:name\", not \"" + text + "\"");
+        }
+        return id;
+    }
+
     /** An id must say its mod: without it the game would read "minecraft:name", which is never what was meant. */
-    private static ResourceLocation id(String text) {
+    private static ResourceLocation parse(String text) {
         return text.indexOf(':') > 0 ? ResourceLocation.tryParse(text) : null;
     }
 

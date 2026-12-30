@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import io.github.minecraftwithai.japi.data.Definitions.Kind;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -74,15 +75,15 @@ class DefinitionsTest {
     @Test
     void oneWrongFileDoesNotTakeTheOthers() {
         Map<String, String> problems = new TreeMap<>();
-        Definitions all = Definitions.read(
-                Map.of(ResourceLocation.parse("a:good"), json("{'masteries': ['a:one']}"),
+        Definitions all = Definitions.read(Map.of(
+                Kind.PATH, Map.of(ResourceLocation.parse("a:good"), json("{'masteries': ['a:one']}"),
                         ResourceLocation.parse("a:lost"), json("{'masteries': ['a:nobody']}"),
                         ResourceLocation.parse("b:thief"), json("{'masteries': ['a:one']}"),
                         ResourceLocation.parse("b:twice"), json("{'masteries': ['a:two', 'a:two']}"),
                         ResourceLocation.parse("b:typo"), json("{'masteries': ['a:two'], 'exclusiv': true}")),
-                Map.of(ResourceLocation.parse("a:one"), json("{'cap': 5, 'curve': [10]}"),
+                Kind.MASTERY, Map.of(ResourceLocation.parse("a:one"), json("{'cap': 5, 'curve': [10]}"),
                         ResourceLocation.parse("a:two"), json("{'cap': 5, 'curve': [10]}"),
-                        ResourceLocation.parse("a:bad"), json("{'cap': 5}")),
+                        ResourceLocation.parse("a:bad"), json("{'cap': 5}"))),
                 problems::put);
         assertEquals(List.of(ResourceLocation.parse("a:good")), all.paths().stream().map(PathDefinition::id).toList());
         assertEquals(2, all.masteries().size());
@@ -94,7 +95,7 @@ class DefinitionsTest {
         assertTrue(problems.get("b:japi/path/typo.json").contains("unknown field 'exclusiv'"));
 
         // What goes to the client gives the same result there, with no complaint.
-        Definitions client = Definitions.read(all.pathFiles(), all.masteryFiles(),
+        Definitions client = Definitions.read(all.files(),
                 (file, problem) -> assertTrue(problem.contains("no path uses"), file + ": " + problem));
         assertEquals(List.copyOf(all.paths()), List.copyOf(client.paths()));
         assertEquals(List.copyOf(all.masteries()), List.copyOf(client.masteries()));

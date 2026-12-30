@@ -6,9 +6,12 @@ O projeto inteiro está em [jAPI.md](jAPI.md). O primeiro mod a usá-la é o [Ma
 
 ## O que já funciona
 
-A **etapa 1**: caminhos, maestrias, posições, níveis e experiência. Tudo fica salvo no jogador e chega ao cliente.
+- **Etapa 1:** caminhos, maestrias, posições, níveis e experiência.
+- **Etapa 2:** reservas (como mana e calor), custos, esperas, combate e modificadores.
 
-O mod escreve os arquivos em `data/<mod>/japi/path/` e `data/<mod>/japi/mastery/` (formato na seção 15 do [jAPI.md](jAPI.md)) e usa a classe `Progression`:
+Tudo fica salvo no jogador e chega ao cliente.
+
+O mod escreve os arquivos em `data/<mod>/japi/`, nas pastas `path/`, `mastery/` e `reserve/` (formato na seção 15 do [jAPI.md](jAPI.md)). Em Java:
 
 ```java
 Progression.enter(player, WIZARD, List.of(MAGIC, POTIONS, TRANSMUTATION)); // da principal à terciária
@@ -16,9 +19,25 @@ Progression.giveExperience(player, MAGIC, CAST);   // o valor vem do arquivo
 Progression.raiseLevel(player, MAGIC, 2);          // bônus: "começa no nível 2"
 Progression.activeLevel(player, MAGIC);            // o nível que conta, nos dois lados
 Progression.leave(player, WIZARD);                 // adormece, não apaga
+
+Reserves.get(player, MANA);                        // valor e máximo, nos dois lados
+Costs.pay(player, cost, CostContext.of(FIREBALL, FIRE)); // tudo ou nada; devolve o que falta
+Cooldowns.start(player, FIREBALL, 100, Set.of(FIRE));
+Combat.isFighting(player);
 ```
 
-Avisos, no barramento do Forge: `PathEvent.Entering` (pode cancelar), `Entered`, `Left`, `Reordered` e `MasteryLevelEvent`.
+Um item, armadura ou passiva muda números respondendo a um aviso. A jAPI pergunta de novo a cada uso, então tirar o item acaba com o efeito na hora:
+
+```java
+@SubscribeEvent
+static void onModifiers(GatherModifiersEvent event) {
+    if (event.getEntity().getMainHandItem().is(EMBER_WAND)) {
+        event.add(Modifier.percent(EMBER, Stat.COST, -0.15).onlyFor(FIRE).inGroup(SCHOOL));
+    }
+}
+```
+
+Avisos, no barramento do Forge: `PathEvent.Entering` (pode cancelar), `Entered`, `Left` e `Reordered`; `MasteryLevelEvent`; `ReserveEvent.Exhausted` e `Rested`; `GatherModifiersEvent`.
 
 ## Comando
 
@@ -31,6 +50,8 @@ Para quem tem permissão de operador:
 /japi order <jogador> <caminho> <maestrias na ordem>
 /japi level <jogador> <maestria> <nível>
 /japi xp <jogador> <maestria> <valor> [fonte]
+/japi reserve <jogador> <reserva> <valor> [chave]
+/japi ready <jogador>            (acaba com as esperas)
 ```
 
 ## Compilar e testar

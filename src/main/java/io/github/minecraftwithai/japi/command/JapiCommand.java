@@ -11,13 +11,17 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import io.github.minecraftwithai.japi.JapiMod;
+import io.github.minecraftwithai.japi.api.Cooldowns;
 import io.github.minecraftwithai.japi.api.ExperienceResult;
 import io.github.minecraftwithai.japi.api.MasteryView;
 import io.github.minecraftwithai.japi.api.PathResult;
 import io.github.minecraftwithai.japi.api.Progression;
+import io.github.minecraftwithai.japi.api.ReserveView;
+import io.github.minecraftwithai.japi.api.Reserves;
 import io.github.minecraftwithai.japi.data.DefinitionLoader;
 import io.github.minecraftwithai.japi.data.MasteryDefinition;
 import io.github.minecraftwithai.japi.data.PathDefinition;
+import io.github.minecraftwithai.japi.data.ReserveDefinition;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -38,6 +42,8 @@ public final class JapiCommand {
             Component.translatable("commands.japi.path." + ((PathResult) result).name().toLowerCase(Locale.ROOT)));
     private static final SimpleCommandExceptionType NOT_IN_PATH =
             new SimpleCommandExceptionType(Component.translatable("commands.japi.not_in_path"));
+    private static final SimpleCommandExceptionType NO_RESERVE =
+            new SimpleCommandExceptionType(Component.translatable("commands.japi.no_reserve"));
     private static final DynamicCommandExceptionType BAD_ID =
             new DynamicCommandExceptionType(text -> Component.translatable("commands.japi.bad_id", text));
 
@@ -45,6 +51,9 @@ public final class JapiCommand {
             SharedSuggestionProvider.suggestResource(DefinitionLoader.current().paths().stream().map(PathDefinition::id), builder);
     private static final SuggestionProvider<CommandSourceStack> MASTERIES = (context, builder) ->
             SharedSuggestionProvider.suggestResource(DefinitionLoader.current().masteries().stream().map(MasteryDefinition::id), builder);
+
+    private static final SuggestionProvider<CommandSourceStack> RESERVES = (context, builder) ->
+            SharedSuggestionProvider.suggestResource(DefinitionLoader.current().reserves().stream().map(ReserveDefinition::id), builder);
 
     private JapiCommand() {
     }
@@ -63,6 +72,12 @@ public final class JapiCommand {
                 .then(Commands.literal("level").then(player().then(id("mastery", MASTERIES)
                         .then(Commands.argument("level", IntegerArgumentType.integer(0, MasteryDefinition.MAX_LEVEL))
                                 .executes(JapiCommand::level)))))
+                .then(Commands.literal("reserve").then(player().then(id("reserve", RESERVES)
+                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(0, 1e9))
+                                .executes(context -> reserve(context, id(context, "reserve")))
+                                .then(Commands.argument("key", ResourceLocationArgument.id())
+                                        .executes(context -> reserve(context, id(context, "key"))))))))
+                .then(Commands.literal("ready").then(player().executes(JapiCommand::ready)))
                 .then(Commands.literal("xp").then(player().then(id("mastery", MASTERIES)
                         .then(Commands.argument("amount", DoubleArgumentType.doubleArg(0, 1e9))
                                 .executes(context -> experience(context, COMMAND_SOURCE))
@@ -83,7 +98,32 @@ public final class JapiCommand {
                         view.activeLevel(), view.cap(), view.storedLevel(), (long) view.experience(), (long) view.needed()));
             }
         }
+        for (ResourceLocation reserve : Reserves.all(player)) {
+            Reserves.get(player, reserve).ifPresent(view -> tell(context, 0, () -> Component.translatable(
+                    "commands.japi.info.reserve", reserveName(reserve), number(view.value()), number(view.max()))));
+            for (ResourceLocation key : Reserves.keys(player, reserve)) {
+                Reserves.get(player, reserve, key).ifPresent(view -> tell(context, 0, () -> Component.translatable(
+                        "commands.japi.info.keyed_reserve", reserveName(reserve), key.toString(), number(view.value()), number(view.max()))));
+            }
+        }
         return paths.size();
+    }
+
+    private static int reserve(CommandContext<CommandSourceStack> context, ResourceLocation key) throws CommandSyntaxException {
+        ServerPlayer player = target(context);
+        ResourceLocation reserve = id(context, "reserve");
+        if (!Reserves.set(player, reserve, key, DoubleArgumentType.getDouble(context, "value"))) {
+            throw NO_RESERVE.create();
+        }
+        ReserveView view = Reserves.get(player, reserve, key).orElseThrow();
+        return tell(context, 1, () -> Component.translatable("commands.japi.reserve", player.getDisplayName(),
+                reserveName(reserve), number(view.value()), number(view.max())));
+    }
+
+    private static int ready(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = target(context);
+        int cleared = Cooldowns.clearAll(player);
+        return tell(context, cleared, () -> Component.translatable("commands.japi.ready", player.getDisplayName(), cleared));
     }
 
     private static int enter(CommandContext<CommandSourceStack> context, List<ResourceLocation> order) throws CommandSyntaxException {
@@ -127,7 +167,7 @@ public final class JapiCommand {
         }
         String reason = result.reason().name().toLowerCase(Locale.ROOT);
         return tell(context, (int) result.given(), () -> Component.translatable("commands.japi.xp." + reason,
-                player.getDisplayName(), masteryName(mastery), String.format(Locale.ROOT, "%.1f", result.given()), result.newLevel()));
+                player.getDisplayName(), masteryName(mastery), number(result.given()), result.newLevel()));
     }
 
     // Pieces of the command
@@ -173,6 +213,14 @@ public final class JapiCommand {
 
     private static Component masteryName(ResourceLocation id) {
         return DefinitionLoader.current().mastery(id).map(MasteryDefinition::name).orElseGet(() -> Component.literal(id.toString()));
+    }
+
+    private static Component reserveName(ResourceLocation id) {
+        return DefinitionLoader.current().reserve(id).map(ReserveDefinition::name).orElseGet(() -> Component.literal(id.toString()));
+    }
+
+    private static String number(double number) {
+        return String.format(Locale.ROOT, "%.1f", number);
     }
 
     private static int tell(CommandContext<CommandSourceStack> context, int result, Supplier<Component> message) {

@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.resources.FileToIdConverter;
@@ -21,21 +22,25 @@ public final class DefinitionLoader extends SimplePreparableReloadListener<Defin
     private static final Logger LOGGER = LogUtils.getLogger();
     private static volatile Definitions current = Definitions.EMPTY;
 
-    /** What the server uses now. The client has its own copy, in ClientProgress. */
+    /** What the server uses now. The client has its own copy, in ClientData. */
     public static Definitions current() {
         return current;
     }
 
     @Override
     protected Definitions prepare(ResourceManager manager, ProfilerFiller profiler) {
-        return Definitions.read(files(manager, "japi/path"), files(manager, "japi/mastery"),
-                (file, problem) -> LOGGER.error("Problem in {}: {}", file, problem));
+        Map<Definitions.Kind, Map<ResourceLocation, JsonElement>> files = new EnumMap<>(Definitions.Kind.class);
+        for (Definitions.Kind kind : Definitions.Kind.values()) {
+            files.put(kind, files(manager, kind.folder()));
+        }
+        return Definitions.read(files, (file, problem) -> LOGGER.error("Problem in {}: {}", file, problem));
     }
 
     @Override
     protected void apply(Definitions read, ResourceManager manager, ProfilerFiller profiler) {
         current = read;
-        LOGGER.info("Loaded {} paths and {} masteries", read.paths().size(), read.masteries().size());
+        LOGGER.info("Loaded {} paths, {} masteries and {} reserves", read.paths().size(), read.masteries().size(),
+                read.reserves().size());
     }
 
     private static Map<ResourceLocation, JsonElement> files(ResourceManager manager, String folder) {

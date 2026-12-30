@@ -1,0 +1,1 @@
+{ "path": "japi_test:smith", "max": 100, "use": "fill", "at_limit": "allow", "recovery": [{ "amount": 5 }] }

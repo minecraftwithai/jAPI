@@ -1,25 +1,20 @@
 package io.github.minecraftwithai.japi.testmod;
 
 import static io.github.minecraftwithai.japi.testmod.TestMod.*;
+import static io.github.minecraftwithai.japi.testmod.TestPlayers.*;
 
-import com.mojang.authlib.GameProfile;
 import io.github.minecraftwithai.japi.api.ExperienceResult;
 import io.github.minecraftwithai.japi.api.PathResult;
 import io.github.minecraftwithai.japi.api.Progression;
 import io.github.minecraftwithai.japi.api.event.MasteryLevelEvent;
 import io.github.minecraftwithai.japi.api.event.PathEvent;
 import io.github.minecraftwithai.japi.data.DefinitionLoader;
-import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -143,21 +138,6 @@ public final class ProgressionGameTests {
         helper.succeed();
     }
 
-    /** A player that came in as any other. The one of the game has no channel, and Forge cannot send it anything. */
-    private static ServerPlayer join(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        UUID id = UUID.randomUUID();
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(id, "t" + id.toString().substring(0, 8)));
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        level.getServer().getPlayerList().placeNewPlayer(connection, player);
-        return player;
-    }
-
-    private static int run(ServerPlayer player, String command) {
-        return player.server.getCommands().performPrefixedCommand(player.server.createCommandSourceStack(), command);
-    }
-
     private static ServerPlayer trained(GameTestHelper helper) {
         ServerPlayer player = join(helper);
         Progression.enter(player, MAGE, List.of(SHAPES, BREWS, SPELLS));
@@ -177,9 +157,5 @@ public final class ProgressionGameTests {
         if (who == expected) {
             heard.add(what);
         }
-    }
-
-    private static void equal(GameTestHelper helper, Object expected, Object actual, String what) {
-        helper.assertTrue(expected.equals(actual), what + ": expected " + expected + ", got " + actual);
     }
 }

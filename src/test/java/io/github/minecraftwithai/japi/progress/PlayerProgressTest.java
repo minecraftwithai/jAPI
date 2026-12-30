@@ -12,6 +12,7 @@ import io.github.minecraftwithai.japi.api.ExperienceResult.Reason;
 import io.github.minecraftwithai.japi.api.MasteryView;
 import io.github.minecraftwithai.japi.api.PathResult;
 import io.github.minecraftwithai.japi.data.Definitions;
+import io.github.minecraftwithai.japi.data.Definitions.Kind;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
@@ -41,7 +42,7 @@ class PlayerProgressTest {
             POTIONS, json(CAPS), SHAPES, json(CAPS),
             FORGE, json("{'cap': 3, 'start_level': 0, 'curve': [10, 20]}"),
             id("peace"), json("{'cap': 3, 'curve': [10]}"));
-    private static final Definitions DATA = Definitions.read(PATHS, MASTERIES,
+    private static final Definitions DATA = Definitions.read(Map.of(Kind.PATH, PATHS, Kind.MASTERY, MASTERIES),
             (file, problem) -> { throw new AssertionError(file + ": " + problem); });
 
     private final PlayerProgress player = new PlayerProgress();
@@ -207,7 +208,8 @@ class PlayerProgressTest {
 
     @Test
     void aMasteryAddedByTheModStartsForWhoIsAlreadyIn() {
-        Definitions old = Definitions.read(Map.of(WIZARD, json("{'masteries': ['t:potions', 't:magic']}")), MASTERIES, (file, problem) -> { });
+        Definitions old = Definitions.read(Map.of(Kind.PATH, Map.of(WIZARD, json("{'masteries': ['t:potions', 't:magic']}")),
+                Kind.MASTERY, MASTERIES), (file, problem) -> { });
         player.enter(old, WIZARD, List.of(MAGIC, POTIONS));
         assertEquals(List.of(MAGIC, POTIONS, SHAPES), player.order(DATA.path(WIZARD).orElseThrow()));
         assertEquals(1, view(SHAPES).activeLevel());
