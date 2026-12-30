@@ -3,6 +3,7 @@ package io.github.minecraftwithai.japi;
 import io.github.minecraftwithai.japi.api.Combat;
 import io.github.minecraftwithai.japi.api.Conditions;
 import io.github.minecraftwithai.japi.api.Modifiers;
+import io.github.minecraftwithai.japi.api.Powers;
 import io.github.minecraftwithai.japi.api.Reserves;
 import io.github.minecraftwithai.japi.api.Stat;
 import io.github.minecraftwithai.japi.data.DefinitionLoader;
@@ -38,6 +39,7 @@ final class PlayerTicks {
             if (player.tickCount % 20 == 0 && player.isAlive()) {
                 recover(player, data);
             }
+            Powers.tick(player);
             // One message of each kind for everything that changed in the tick.
             if (data.takeGrowthChanged()) {
                 JapiNetwork.sendGrowth(player, data);

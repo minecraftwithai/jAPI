@@ -1,1 +1,12 @@
-{ "masteries": ["japi_test:spells", "japi_test:brews", "japi_test:shapes"], "slots": 2, "collects_per_day": 1 }
+{
+  "masteries": [
+    "japi_test:spells",
+    "japi_test:brews",
+    "japi_test:shapes"
+  ],
+  "slots": 2,
+  "collects_per_day": 1,
+  "focus": {
+    "item": "minecraft:stick"
+  }
+}

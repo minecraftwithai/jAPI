@@ -108,12 +108,16 @@ Um poder tem ícone, custo, espera, requisitos e um efeito. Os jeitos de dispara
 | Jeito | Como funciona | Exemplo |
 |---|---|---|
 | Instantâneo | Aperta e acontece | Bola de fogo |
-| Carregado | Segura, solta; mais tempo, mais força | Arremesso |
+| Carregado (ainda não) | Segura, solta; mais tempo, mais força | Arremesso |
 | Contínuo | Gasta por segundo enquanto segura | Voo de fumaça |
 | Liga e desliga | Aperta para começar e para parar | Atravessar parede |
-| Mirado | Escolhe alvo ou lugar antes | Teletransporte |
+| Mirado (ainda não) | Escolhe alvo ou lugar antes | Teletransporte |
 
 **Ordem da conferência, sempre no servidor:** caminho ativo → preparado → não lacrado → sem espera → condições do mod → regras do mundo → custo. Só então gasta e dispara. Se algo falha, nada é gasto e o jogador vê o motivo.
+
+- Contínuo e liga e desliga cobram o custo ao começar e de novo a cada segundo. Acabam quando o jogador quer, quando não dá para pagar, quando uma condição deixa de valer, quando o item exigido sai da mão ou quando o nó para de funcionar.
+- A espera de um poder que dura começa quando ele acaba.
+- Morrer, sair do mundo e voltar do End desligam tudo. Trocar de dimensão, não.
 
 - O custo aceita várias partes: reserva, item, vida, fome ou uma conta própria ("40 + distância").
 - Desconto e aumento valem para o que sai das reservas. Item, vida e fome de um custo não mudam.
@@ -122,15 +126,24 @@ Um poder tem ícone, custo, espera, requisitos e um efeito. Os jeitos de dispara
 - A espera é por poder ou por grupo. Ela só corre com o jogador no mundo: sair e voltar não a termina.
 - **Modificadores** mudam custo, força, alcance, duração e espera. Cada um tem origem e **grupo**. No mesmo grupo vale só o maior, ou o de maior prioridade; em grupos diferentes, somam. É assim que um item e uma armadura não dão o mesmo desconto duas vezes.
 - **Efeito por nível:** o poder lê o nível ativo e muda de faixa sozinho.
-- O que o poder cria (bloco, ferramenta, criatura) pode ser **temporário**, com dono e prazo. A jAPI remove no fim, mesmo se o jogador saiu.
+- O que o poder cria (bloco, ferramenta, criatura) pode ser **temporário**, com dono e prazo. A jAPI remove no fim, mesmo se o jogador saiu. (Ainda não.)
 
 ## 6. Barra e atalhos
 
 - Uma barra por caminho, com o número de espaços que o mod escolher.
 - Duas teclas trocam o poder ativo e uma tecla usa. O jogador também pode dar uma tecla direta a cada espaço.
-- O mod pode exigir um **foco**: a barra só aparece com um certo item na mão.
+- O mod pode exigir um **foco**: a barra só aparece, e a tecla só funciona, com um certo item em uma das mãos. Quem tem dois caminhos vê a barra do que dá para usar agora.
 - A barra mostra ícone, espera, custo e as reservas do caminho.
 - Os atalhos ficam nos controles do Minecraft, para não brigar com outros mods.
+- Entra na barra o poder preparado que ocupa espaço. Ele fica no lugar dele: outro que entra vai para o próximo livre. O que ocupa 0 espaço não tem tecla, e o mod o usa por Java.
+- Escolher um poder pula os lugares vazios.
+
+| Tecla | Padrão |
+|---|---|
+| Usar o poder escolhido (segurar, se for contínuo) | R |
+| Poder anterior e próximo | Setas para cima e para baixo |
+| Mostrar outro caminho | Seta para a direita |
+| Usar direto o lugar de 1 a 9 | Sem tecla: o jogador escolhe |
 
 ## 7. Reservas
 
@@ -210,8 +223,8 @@ Valem para todo poder, e o mod não consegue pular por engano:
 - **Jogador contra jogador:** efeito ruim em outro jogador respeita a regra do servidor.
 - **Estrago:** explosão, lava, água e fogo respeitam a regra de estrago do mundo e uma chave no arquivo de configuração.
 - **Terreno protegido:** o poder pergunta antes de quebrar ou colocar bloco, como se o jogador tivesse feito com a mão.
-- **Protegidos:** listas por marcador (*tag*): quem não pode morrer, ser capturado, invocado, possuído ou copiado. O mod preenche as listas; o servidor pode mudar.
-- Todo número importante aparece na configuração do servidor. Já existem o tempo de combate e os multiplicadores de experiência, custo, recuperação e espera, em `serverconfig/japi-server.toml` de cada mundo.
+- **Protegidos:** listas por marcador (*tag*): quem não pode morrer, ser capturado, invocado, possuído ou copiado. O mod preenche as listas; o servidor pode mudar. (Ainda não.)
+- Todo número importante aparece na configuração do servidor. Já existem o tempo de combate e os multiplicadores de experiência, custo, recuperação e espera, e a chave de estrago, em `serverconfig/japi-server.toml` de cada mundo.
 
 ## 14. Salvar, morrer e trocar de mundo
 
@@ -274,9 +287,9 @@ O catalisador é um item, uma lista de itens que vão juntos, ou `any`, com as o
 { "any": [{ "item": "magi:werewolf_heart" }, { "item": "magi:thick_ectoplasm", "count": 2 }] }
 ```
 
-Se o jogador tem o catalisador completo, é ele que some; o fraco só entra quando falta o completo. O arquivo do poder (`power`) ainda não é conferido: ele chega na etapa 4. O campo `journal`, que liga o nó a um registro, chega na etapa 6. Até lá, o mod chama `Nodes.discover`.
+Se o jogador tem o catalisador completo, é ele que some; o fraco só entra quando falta o completo. Um nó cujo poder não existe é ignorado, com aviso no log. O campo `journal`, que liga o nó a um registro, chega na etapa 6. Até lá, o mod chama `Nodes.discover`.
 
-O poder dele, como o mod escreveria:
+O poder dele (**já funciona**):
 
 ```json
 {
@@ -284,10 +297,25 @@ O poder dele, como o mod escreveria:
   "cast": "instant",
   "cost": { "magi:mana": 25 },
   "cooldown": 100,
-  "values": { "scale": 0.5, "duration": 600 },
-  "effects": { "start": "magi:shrink_dust" }
+  "values": { "scale": 0.5, "duration": { "1": 600, "10": 900 } },
+  "icon": "magi:magic_icons/shrink"
 }
 ```
+
+| Campo do poder | O que diz | Se faltar |
+|---|---|---|
+| `type` | O efeito, registrado pelo mod em Java. Dois poderes podem usar o mesmo, com outros números | Erro |
+| `cast` | `instant`, `continuous` (enquanto segura) ou `toggle` (liga e desliga) | `instant` |
+| `cost` | O custo; nos que duram, por segundo | De graça |
+| `cooldown` | A espera, em ticks | Sem espera |
+| `cooldown_group` | Um nome: os poderes com o mesmo esperam juntos | Espera sozinho |
+| `tags` | Nomes para os modificadores, como `magi:fire` | Nenhum |
+| `when` | Condições que precisam valer | Nenhuma |
+| `values` | Os números do efeito. Um só, ou um por faixa de nível: `{ "1": 4, "8": 6 }` | O mod usa o padrão dele |
+| `icon` | Uma peça, `"mod:folha/peça"`, ou `{ "item": "mod:nome" }` | Um ponto de interrogação |
+| `griefing` | `true` se estraga o mundo: é recusado onde a regra não deixa | `false` |
+
+Os valores `strength`, `range` e `duration` já chegam ao mod com os modificadores e com a redução da versão fraca. O efeito de partícula (`effects`) chega na etapa 5.
 
 O caminho e uma maestria (**já funcionam**):
 
@@ -302,6 +330,8 @@ O caminho e uma maestria (**já funcionam**):
 | `slots` | Quantos espaços a barra tem, somando todas as maestrias | Sem limite |
 | `collects_per_day` | Quantas vezes dá para recolher por dia de Minecraft | Sem limite |
 | `combat_seconds` | O tempo de combate de quem está nele | O da configuração do servidor |
+| `bar` | O arquivo de tela da barra, em `gui_screens` | A barra simples da jAPI |
+| `focus` | O item, ou lista `any`, que precisa estar na mão | Nenhum |
 
 ```json
 {
@@ -348,9 +378,9 @@ Uma reserva (**já funciona**):
 | `recovery_mix` | `highest`: vale a maior. `sum`: somam | `highest` |
 | `keyed` | Um número para cada coisa, como cada espécie | `false` |
 
-Condições prontas: `japi:always`, `calm`, `combat`, `on_ground`, `in_water`, `wet` (água ou chuva) e `in_lava`. O mod registra as dele em Java.
+Condições prontas: `japi:always`, `calm`, `combat`, `on_ground`, `in_water`, `wet` (água ou chuva) e `in_lava`. O mod registra as dele em Java. O motivo que o jogador lê é o texto `condition.<mod>.<nome>`.
 
-Um custo, que cada poder terá no próprio arquivo:
+Um custo, como vai no arquivo do poder:
 
 ```json
 {
@@ -366,9 +396,11 @@ Um número sozinho também serve: `"magi:mana": 25`. Em `per`, o mod informa o v
 
 Os nomes vêm do arquivo de idioma: `path.<mod>.<nome>`, `mastery.<mod>.<nome>`, `reserve.<mod>.<nome>` e `node.<mod>.<nome>`.
 
-Em Java, o mod registra `magi:shrink` e recebe quem usou, o nível ativo e os `values`, já com os modificadores. Tempos em ticks: 20 por segundo.
+O nome de um poder é o do nó que o ensina.
 
-**Avisos que o mod pode escutar:** entrou ou saiu do caminho, subiu de nível, descobriu, vai aprender (pode cancelar), aprendeu, preparou, recolheu, vai usar um poder (pode cancelar), usou, reserva acabou ou encheu, mudou de forma, página cheia, humor de um lugar mudou.
+Em Java, o mod registra `magi:shrink` (`PowerTypes.register`) e recebe quem usou, o nível ativo e os `values`, já com os modificadores. Tempos em ticks: 20 por segundo.
+
+**Avisos que o mod pode escutar:** entrou ou saiu do caminho, subiu de nível, descobriu, vai aprender (pode cancelar), aprendeu, preparou, recolheu, vai usar um poder (pode cancelar), usou, poder acabou, reserva acabou ou encheu, mudou de forma, página cheia, humor de um lugar mudou.
 
 **Erros de dados** (um nó que exige outro que não existe, árvore em círculo) aparecem no log com o nome do arquivo, e só aquele item é ignorado, junto com os que dependem dele. O jogo abre.
 
@@ -395,6 +427,23 @@ As ferramentas de arte entregam, junto das imagens, arquivos com números. O jog
 - Cada elemento tem um nome. A jAPI preenche os que conhece (`mana_bar`, `power_1`, `node_points`); o mod preenche os dele.
 - A tela diz só **onde** as coisas ficam. O que cada nó faz continua em `japi/node`.
 
+Nomes que a jAPI preenche na barra (**já funciona**):
+
+| Nome do elemento | O que mostra |
+|---|---|
+| `power_1`, `power_2`… | O lugar. Some se o caminho tem menos lugares. Usa os estados `on` e `sealed` da peça, se existirem |
+| `power_1_icon` | O ícone do poder, escuro quando lacrado |
+| `power_1_cooldown` | A espera: uma barra que esvazia |
+| `power_1_on` | A marca de ligado |
+| `selector`, `power_plate`, `power_name`, `cost_plate`, `power_cost` | O poder escolhido. Andam juntos até ele |
+| `mana_bar`, `mana_text`, `mana_name`, `mana_plate` | A reserva `mana` do caminho; vale para o nome de qualquer uma |
+| `reserve_1_bar`… | O mesmo, pela ordem do nome, para telas que não sabem o nome da reserva |
+
+- Todo lugar mostra ícone, espera e a marca de ligado: o que faltar no arquivo a jAPI desenha com as peças dela.
+- A placa que estica acompanha o tamanho do texto dentro dela.
+- Uma reserva de cada coisa (`keyed`) não aparece sozinha: o mod diz qual mostrar.
+- O mod preenche os elementos dele, ou muda os da jAPI, no aviso `FillScreenEvent`.
+
 **Regras dos três**
 
 - São recursos do cliente: recarregam com F3+T e podem ser trocados por um pacote de recursos.
@@ -417,7 +466,7 @@ Para garantir que nada ficou preso ao Magi, a jAPI é testada também com um mod
 1. **Pronta.** Caminho, maestria, nível, experiência, salvar e sincronizar.
 2. **Pronta.** Reservas, custos, esperas e modificadores.
 3. **Pronta.** Nós, pontos, aprender, preparar e recolher.
-4. Peças de tela por arquivo, poderes instantâneos e contínuos, barra e atalhos. **O mod ferreiro já roda aqui.**
+4. **Pronta.** Peças de tela por arquivo, poderes instantâneos, contínuos e de ligar e desligar, barra e atalhos. O mod ferreiro já roda aqui.
 5. Tela da árvore e efeitos de partícula por arquivo.
 6. Registros.
 7. Guardados.
@@ -425,3 +474,5 @@ Para garantir que nada ficou preso ao Magi, a jAPI é testada também com um mod
 9. Formas. Ficam por último: mexem no corpo, na câmera e em outros mods.
 
 As etapas 1 a 5 bastam para a primeira etapa do Magi.
+
+Ainda sem etapa: poder carregado, poder mirado, criações temporárias e as listas de protegidos.

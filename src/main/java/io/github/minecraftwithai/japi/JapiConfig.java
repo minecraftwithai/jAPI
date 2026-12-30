@@ -14,6 +14,10 @@ public final class JapiConfig {
     private static final ForgeConfigSpec.DoubleValue RECOVERY = multiplier("recovery", "How fast every reserve comes back");
     private static final ForgeConfigSpec.DoubleValue COOLDOWN = multiplier("cooldown", "The cooldown of every power");
 
+    private static final ForgeConfigSpec.BooleanValue GRIEFING = BUILDER
+            .comment("Whether powers may explode, burn and flood. The game rule mobGriefing must allow it too.")
+            .define("griefing", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private JapiConfig() {
@@ -37,6 +41,10 @@ public final class JapiConfig {
 
     public static double cooldown() {
         return get(COOLDOWN);
+    }
+
+    public static boolean griefing() {
+        return SPEC.isLoaded() ? GRIEFING.get() : GRIEFING.getDefault();
     }
 
     private static ForgeConfigSpec.DoubleValue multiplier(String name, String what) {

@@ -19,6 +19,8 @@ public final class PlayerData {
 
     private final PlayerProgress progress = new PlayerProgress();
     private final PlayerNodes nodes = new PlayerNodes(progress);
+    private final PlayerBars bars = new PlayerBars(progress, nodes);
+    private final PlayerPowers powers = new PlayerPowers();
     private final PlayerReserves reserves = new PlayerReserves();
     private final PlayerTimers timers = new PlayerTimers();
     /** The last modifiers the client heard of. Not saved. */
@@ -41,6 +43,14 @@ public final class PlayerData {
 
     public PlayerNodes nodes() {
         return nodes;
+    }
+
+    public PlayerBars bars() {
+        return bars;
+    }
+
+    public PlayerPowers powers() {
+        return powers;
     }
 
     public PlayerReserves reserves() {
@@ -79,6 +89,7 @@ public final class PlayerData {
         CompoundTag tag = progress.save();
         tag.putInt("version", VERSION);
         tag.put("nodes", nodes.save());
+        tag.put("bars", bars.save());
         tag.put("reserves", reserves.save());
         tag.put("timers", timers.save());
         return tag;
@@ -87,24 +98,27 @@ public final class PlayerData {
     public void load(CompoundTag tag) {
         progress.load(tag);
         nodes.load(tag.getCompound("nodes"));
+        bars.load(tag.getCompound("bars"));
         reserves.load(tag.getCompound("reserves"));
         timers.load(tag.getCompound("timers"));
     }
 
-    /** What the player became: paths, levels and nodes. */
+    /** What the player became: paths, levels, nodes and the bar. */
     public CompoundTag saveGrowth() {
         CompoundTag tag = progress.saveForClient();
         tag.put("nodes", nodes.save());
+        tag.put("bars", bars.save());
         return tag;
     }
 
     public void loadGrowth(CompoundTag tag) {
         progress.load(tag);
         nodes.load(tag.getCompound("nodes"));
+        bars.load(tag.getCompound("bars"));
     }
 
     public boolean takeGrowthChanged() {
-        return progress.takeChanged() | nodes.takeChanged();
+        return progress.takeChanged() | nodes.takeChanged() | bars.takeChanged();
     }
 
     /** What changes all the time, apart from the rest so that the message is small. */
@@ -112,16 +126,18 @@ public final class PlayerData {
         CompoundTag tag = new CompoundTag();
         tag.put("reserves", reserves.save());
         tag.put("timers", timers.saveForClient());
+        tag.put("powers", powers.saveForClient());
         return tag;
     }
 
     public void loadStatus(CompoundTag tag) {
         reserves.load(tag.getCompound("reserves"));
         timers.load(tag.getCompound("timers"));
+        powers.loadForClient(Tags.ids(tag, "powers"));
     }
 
     public boolean takeStatusChanged() {
-        return reserves.takeChanged() | timers.takeChanged();
+        return reserves.takeChanged() | timers.takeChanged() | powers.takeChanged();
     }
 
     /** Whether the client must hear about these. */
@@ -137,6 +153,8 @@ public final class PlayerData {
     public void markChanged() {
         progress.markChanged();
         nodes.markChanged();
+        bars.markChanged();
+        powers.markChanged();
         reserves.markChanged();
         timers.markChanged();
         sentModifiers = null;

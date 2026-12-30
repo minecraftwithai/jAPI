@@ -1,0 +1,1148 @@
+{
+  "name": "bar",
+  "window": [
+    427,
+    240
+  ],
+  "canvas": null,
+  "scroll": [
+    0,
+    0
+  ],
+  "background": "world",
+  "elements": [
+    {
+      "id": "powers",
+      "type": "group",
+      "at": [
+        -2,
+        24
+      ],
+      "anchor": "right",
+      "size": [
+        24,
+        184
+      ],
+      "piece": null,
+      "state": "normal",
+      "texture": null,
+      "text": null,
+      "color": null,
+      "shadow": true,
+      "wrap": null,
+      "value": null,
+      "link": null,
+      "route": "elbow",
+      "thickness": 2,
+      "grid": null,
+      "fixed": false,
+      "children": [
+        {
+          "id": "power_1",
+          "type": "piece",
+          "at": [
+            1,
+            1
+          ],
+          "anchor": "top_left",
+          "size": null,
+          "piece": "japi_gui/slot",
+          "state": "normal",
+          "texture": null,
+          "text": null,
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": [
+            {
+              "id": "power_1_icon",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/unknown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_1_cooldown",
+              "type": "bar",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/cooldown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": 0.5,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_1_on",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/on",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "power_2",
+          "type": "piece",
+          "at": [
+            1,
+            21
+          ],
+          "anchor": "top_left",
+          "size": null,
+          "piece": "japi_gui/slot",
+          "state": "normal",
+          "texture": null,
+          "text": null,
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": [
+            {
+              "id": "power_2_icon",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/unknown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_2_cooldown",
+              "type": "bar",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/cooldown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": 0.5,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_2_on",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/on",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "power_3",
+          "type": "piece",
+          "at": [
+            1,
+            41
+          ],
+          "anchor": "top_left",
+          "size": null,
+          "piece": "japi_gui/slot",
+          "state": "normal",
+          "texture": null,
+          "text": null,
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": [
+            {
+              "id": "power_3_icon",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/unknown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_3_cooldown",
+              "type": "bar",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/cooldown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": 0.5,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_3_on",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/on",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "power_4",
+          "type": "piece",
+          "at": [
+            1,
+            61
+          ],
+          "anchor": "top_left",
+          "size": null,
+          "piece": "japi_gui/slot",
+          "state": "normal",
+          "texture": null,
+          "text": null,
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": [
+            {
+              "id": "power_4_icon",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/unknown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_4_cooldown",
+              "type": "bar",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/cooldown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": 0.5,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_4_on",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/on",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "power_5",
+          "type": "piece",
+          "at": [
+            1,
+            81
+          ],
+          "anchor": "top_left",
+          "size": null,
+          "piece": "japi_gui/slot",
+          "state": "normal",
+          "texture": null,
+          "text": null,
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": [
+            {
+              "id": "power_5_icon",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/unknown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_5_cooldown",
+              "type": "bar",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/cooldown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": 0.5,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_5_on",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/on",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "power_6",
+          "type": "piece",
+          "at": [
+            1,
+            101
+          ],
+          "anchor": "top_left",
+          "size": null,
+          "piece": "japi_gui/slot",
+          "state": "normal",
+          "texture": null,
+          "text": null,
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": [
+            {
+              "id": "power_6_icon",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/unknown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_6_cooldown",
+              "type": "bar",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/cooldown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": 0.5,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_6_on",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/on",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "power_7",
+          "type": "piece",
+          "at": [
+            1,
+            121
+          ],
+          "anchor": "top_left",
+          "size": null,
+          "piece": "japi_gui/slot",
+          "state": "normal",
+          "texture": null,
+          "text": null,
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": [
+            {
+              "id": "power_7_icon",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/unknown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_7_cooldown",
+              "type": "bar",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/cooldown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": 0.5,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_7_on",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/on",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "power_8",
+          "type": "piece",
+          "at": [
+            1,
+            141
+          ],
+          "anchor": "top_left",
+          "size": null,
+          "piece": "japi_gui/slot",
+          "state": "normal",
+          "texture": null,
+          "text": null,
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": [
+            {
+              "id": "power_8_icon",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/unknown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_8_cooldown",
+              "type": "bar",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/cooldown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": 0.5,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_8_on",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/on",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "power_9",
+          "type": "piece",
+          "at": [
+            1,
+            161
+          ],
+          "anchor": "top_left",
+          "size": null,
+          "piece": "japi_gui/slot",
+          "state": "normal",
+          "texture": null,
+          "text": null,
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": [
+            {
+              "id": "power_9_icon",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/unknown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_9_cooldown",
+              "type": "bar",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/cooldown",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": 0.5,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            },
+            {
+              "id": "power_9_on",
+              "type": "piece",
+              "at": [
+                0,
+                0
+              ],
+              "anchor": "center",
+              "size": null,
+              "piece": "japi_gui/on",
+              "state": "normal",
+              "texture": null,
+              "text": null,
+              "color": null,
+              "shadow": true,
+              "wrap": null,
+              "value": null,
+              "link": null,
+              "route": "elbow",
+              "thickness": 2,
+              "grid": null,
+              "fixed": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "selector",
+          "type": "piece",
+          "at": [
+            0,
+            0
+          ],
+          "anchor": "top_left",
+          "size": null,
+          "piece": "japi_gui/selector",
+          "state": "normal",
+          "texture": null,
+          "text": null,
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "power_plate",
+      "type": "piece",
+      "at": [
+        -29,
+        -56
+      ],
+      "anchor": "right",
+      "size": [
+        50,
+        13
+      ],
+      "piece": "japi_gui/plate",
+      "state": "normal",
+      "texture": null,
+      "text": null,
+      "color": null,
+      "shadow": true,
+      "wrap": null,
+      "value": null,
+      "link": null,
+      "route": "elbow",
+      "thickness": 2,
+      "grid": null,
+      "fixed": false,
+      "children": [
+        {
+          "id": "power_name",
+          "type": "text",
+          "at": [
+            0,
+            0
+          ],
+          "anchor": "center",
+          "size": null,
+          "piece": null,
+          "state": "normal",
+          "texture": null,
+          "text": "Fireball",
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "cost_plate",
+      "type": "piece",
+      "at": [
+        -29,
+        -42
+      ],
+      "anchor": "right",
+      "size": [
+        18,
+        13
+      ],
+      "piece": "japi_gui/plate",
+      "state": "normal",
+      "texture": null,
+      "text": null,
+      "color": null,
+      "shadow": true,
+      "wrap": null,
+      "value": null,
+      "link": null,
+      "route": "elbow",
+      "thickness": 2,
+      "grid": null,
+      "fixed": false,
+      "children": [
+        {
+          "id": "power_cost",
+          "type": "text",
+          "at": [
+            0,
+            0
+          ],
+          "anchor": "center",
+          "size": null,
+          "piece": null,
+          "state": "normal",
+          "texture": null,
+          "text": "25",
+          "color": "#bdf3f0",
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "reserve_1_bar",
+      "type": "bar",
+      "at": [
+        -30,
+        -3
+      ],
+      "anchor": "bottom_right",
+      "size": [
+        36,
+        9
+      ],
+      "piece": "japi_gui/reserve_1",
+      "state": "normal",
+      "texture": null,
+      "text": null,
+      "color": null,
+      "shadow": true,
+      "wrap": null,
+      "value": 0.6,
+      "link": null,
+      "route": "elbow",
+      "thickness": 2,
+      "grid": null,
+      "fixed": false,
+      "children": [
+        {
+          "id": "reserve_1_text",
+          "type": "text",
+          "at": [
+            0,
+            0
+          ],
+          "anchor": "center",
+          "size": null,
+          "piece": null,
+          "state": "normal",
+          "texture": null,
+          "text": "100",
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "reserve_2_bar",
+      "type": "bar",
+      "at": [
+        -30,
+        -15
+      ],
+      "anchor": "bottom_right",
+      "size": [
+        36,
+        9
+      ],
+      "piece": "japi_gui/reserve_2",
+      "state": "normal",
+      "texture": null,
+      "text": null,
+      "color": null,
+      "shadow": true,
+      "wrap": null,
+      "value": 0.6,
+      "link": null,
+      "route": "elbow",
+      "thickness": 2,
+      "grid": null,
+      "fixed": false,
+      "children": [
+        {
+          "id": "reserve_2_text",
+          "type": "text",
+          "at": [
+            0,
+            0
+          ],
+          "anchor": "center",
+          "size": null,
+          "piece": null,
+          "state": "normal",
+          "texture": null,
+          "text": "100",
+          "color": null,
+          "shadow": true,
+          "wrap": null,
+          "value": null,
+          "link": null,
+          "route": "elbow",
+          "thickness": 2,
+          "grid": null,
+          "fixed": false,
+          "children": []
+        }
+      ]
+    }
+  ]
+}

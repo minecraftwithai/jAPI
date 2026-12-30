@@ -1,1 +1,6 @@
-{ "masteries": ["japi_test:forge"] }
+{
+  "masteries": [
+    "japi_test:forge"
+  ],
+  "bar": "japi_test:forge_bar"
+}

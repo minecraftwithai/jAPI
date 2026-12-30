@@ -19,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class Definitions {
     /** The kinds of file, in the order they are read: each one may only point to those before it, and nodes to nodes. */
     public enum Kind {
-        MASTERY, PATH, RESERVE, NODE;
+        MASTERY, PATH, RESERVE, POWER, NODE;
 
         /** Under {@code data/<mod>/}. */
         public String folder() {
@@ -44,6 +44,7 @@ public final class Definitions {
     private final Map<ResourceLocation, PathDefinition> paths = new TreeMap<>();
     private final Map<ResourceLocation, MasteryDefinition> masteries = new TreeMap<>();
     private final Map<ResourceLocation, ReserveDefinition> reserves = new TreeMap<>();
+    private final Map<ResourceLocation, PowerDefinition> powers = new TreeMap<>();
     private final Map<ResourceLocation, NodeDefinition> nodes = new TreeMap<>();
     private final Map<ResourceLocation, PathDefinition> pathOfMastery = new HashMap<>();
     private final Map<Kind, Map<ResourceLocation, JsonElement>> files = new EnumMap<>(Kind.class);
@@ -59,6 +60,7 @@ public final class Definitions {
                 case MASTERY -> (id, json) -> all.masteries.put(id, MasteryDefinition.read(id, json));
                 case PATH -> all::readPath;
                 case RESERVE -> all::readReserve;
+                case POWER -> (id, json) -> all.powers.put(id, PowerDefinition.read(id, json, all));
                 case NODE -> all::readNode;
             };
             Map<ResourceLocation, JsonElement> accepted = new TreeMap<>();
@@ -126,6 +128,10 @@ public final class Definitions {
             throw new DataException("it asks for " + node.points() + " points, and " + mastery.id() + " gives at most "
                     + mastery.highest() * mastery.points());
         }
+        ResourceLocation power = node.power().orElse(null);
+        if (power != null && !powers.containsKey(power)) {
+            throw new DataException("the power " + power + " does not exist, or its file has a problem");
+        }
         nodes.put(id, node);
     }
 
@@ -186,6 +192,14 @@ public final class Definitions {
 
     public Optional<ReserveDefinition> reserve(ResourceLocation id) {
         return Optional.ofNullable(reserves.get(id));
+    }
+
+    public Optional<PowerDefinition> power(ResourceLocation id) {
+        return Optional.ofNullable(powers.get(id));
+    }
+
+    public Collection<PowerDefinition> powers() {
+        return Collections.unmodifiableCollection(powers.values());
     }
 
     public Optional<NodeDefinition> node(ResourceLocation id) {

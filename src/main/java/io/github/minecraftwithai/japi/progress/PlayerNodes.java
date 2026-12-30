@@ -11,16 +11,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -108,7 +104,7 @@ public final class PlayerNodes {
         return prepared(definitions).filter(node -> path.masteries().contains(node.mastery())).mapToInt(NodeDefinition::slots).sum();
     }
 
-    private Stream<NodeDefinition> prepared(Definitions definitions) {
+    Stream<NodeDefinition> prepared(Definitions definitions) {
         return prepared.stream().flatMap(id -> definitions.node(id).stream());
     }
 
@@ -265,10 +261,10 @@ public final class PlayerNodes {
 
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
-        tag.put("discovered", list(discovered));
-        tag.put("learned", list(learned.keySet()));
-        tag.put("weak", list(learned.keySet().stream().filter(this::isWeak).toList()));
-        tag.put("prepared", list(prepared));
+        tag.put("discovered", Tags.list(discovered));
+        tag.put("learned", Tags.list(learned.keySet()));
+        tag.put("weak", Tags.list(learned.keySet().stream().filter(this::isWeak).toList()));
+        tag.put("prepared", Tags.list(prepared));
         CompoundTag days = new CompoundTag();
         collected.forEach((path, times) -> {
             CompoundTag one = new CompoundTag();
@@ -282,26 +278,14 @@ public final class PlayerNodes {
 
     void load(CompoundTag tag) {
         discovered.clear();
-        discovered.addAll(ids(tag, "discovered"));
-        List<ResourceLocation> weak = ids(tag, "weak");
+        discovered.addAll(Tags.ids(tag, "discovered"));
+        List<ResourceLocation> weak = Tags.ids(tag, "weak");
         learned.clear();
-        ids(tag, "learned").forEach(node -> learned.put(node, weak.contains(node)));
+        Tags.ids(tag, "learned").forEach(node -> learned.put(node, weak.contains(node)));
         prepared.clear();
-        prepared.addAll(ids(tag, "prepared"));
+        prepared.addAll(Tags.ids(tag, "prepared"));
         collected.clear();
         Tags.each(tag.getCompound("collected"), (path, one) ->
                 collected.put(path, new Collected(one.getLong("day"), one.getInt("count"))));
         changed = true;
-    }
-
-    private static ListTag list(Iterable<ResourceLocation> ids) {
-        ListTag list = new ListTag();
-        ids.forEach(id -> list.add(StringTag.valueOf(id.toString())));
-        return list;
-    }
-
-    private static List<ResourceLocation> ids(CompoundTag tag, String name) {
-        return tag.getList(name, Tag.TAG_STRING).stream().map(id -> ResourceLocation.tryParse(id.getAsString()))
-                .filter(Objects::nonNull).toList();
-    }
-}
+    }}

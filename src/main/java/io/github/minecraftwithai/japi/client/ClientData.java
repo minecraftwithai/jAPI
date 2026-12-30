@@ -42,5 +42,6 @@ public final class ClientData {
         definitions = Definitions.EMPTY;
         modifiers = Modifiers.NONE;
         PLAYER.load(new CompoundTag());
+        PLAYER.loadStatus(new CompoundTag());
     }
 }
