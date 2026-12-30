@@ -214,7 +214,7 @@ Valem para todo poder, e o mod não consegue pular por engano:
 | Acontecimento | O que fica | O que some |
 |---|---|---|
 | Sair e voltar | Tudo, inclusive esperas e guardados | Nada |
-| Morrer | Níveis, nós, registros | Guardados, formas com prazo, poderes ligados |
+| Morrer | Níveis, nós, registros, esperas e o valor das reservas | Guardados, formas com prazo, poderes ligados |
 | Trocar de dimensão | Tudo | Alvos e blocos temporários do outro lado |
 | Tirar o mod que usa a jAPI | Os dados dormem | Nada, se o mod voltar |
 
