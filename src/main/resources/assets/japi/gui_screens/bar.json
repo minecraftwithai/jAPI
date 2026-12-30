@@ -1,0 +1,750 @@
+{
+  "format": 1,
+  "window": [
+    427,
+    240
+  ],
+  "elements": [
+    {
+      "id": "powers",
+      "type": "group",
+      "anchor": "right",
+      "at": [
+        -2,
+        24
+      ],
+      "x": 401,
+      "y": 52,
+      "width": 24,
+      "height": 184
+    },
+    {
+      "id": "power_1",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        1,
+        1
+      ],
+      "x": 402,
+      "y": 53,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_1_icon",
+      "type": "piece",
+      "parent": "power_1",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 56,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "power_1_cooldown",
+      "type": "bar",
+      "parent": "power_1",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 56,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/cooldown",
+      "state": "normal",
+      "value": 0.5
+    },
+    {
+      "id": "power_1_on",
+      "type": "piece",
+      "parent": "power_1",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 402,
+      "y": 53,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/on",
+      "state": "normal"
+    },
+    {
+      "id": "power_2",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        1,
+        21
+      ],
+      "x": 402,
+      "y": 73,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_2_icon",
+      "type": "piece",
+      "parent": "power_2",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 76,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "power_2_cooldown",
+      "type": "bar",
+      "parent": "power_2",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 76,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/cooldown",
+      "state": "normal",
+      "value": 0.5
+    },
+    {
+      "id": "power_2_on",
+      "type": "piece",
+      "parent": "power_2",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 402,
+      "y": 73,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/on",
+      "state": "normal"
+    },
+    {
+      "id": "power_3",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        1,
+        41
+      ],
+      "x": 402,
+      "y": 93,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_3_icon",
+      "type": "piece",
+      "parent": "power_3",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 96,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "power_3_cooldown",
+      "type": "bar",
+      "parent": "power_3",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 96,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/cooldown",
+      "state": "normal",
+      "value": 0.5
+    },
+    {
+      "id": "power_3_on",
+      "type": "piece",
+      "parent": "power_3",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 402,
+      "y": 93,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/on",
+      "state": "normal"
+    },
+    {
+      "id": "power_4",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        1,
+        61
+      ],
+      "x": 402,
+      "y": 113,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_4_icon",
+      "type": "piece",
+      "parent": "power_4",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 116,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "power_4_cooldown",
+      "type": "bar",
+      "parent": "power_4",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 116,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/cooldown",
+      "state": "normal",
+      "value": 0.5
+    },
+    {
+      "id": "power_4_on",
+      "type": "piece",
+      "parent": "power_4",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 402,
+      "y": 113,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/on",
+      "state": "normal"
+    },
+    {
+      "id": "power_5",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        1,
+        81
+      ],
+      "x": 402,
+      "y": 133,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_5_icon",
+      "type": "piece",
+      "parent": "power_5",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 136,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "power_5_cooldown",
+      "type": "bar",
+      "parent": "power_5",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 136,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/cooldown",
+      "state": "normal",
+      "value": 0.5
+    },
+    {
+      "id": "power_5_on",
+      "type": "piece",
+      "parent": "power_5",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 402,
+      "y": 133,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/on",
+      "state": "normal"
+    },
+    {
+      "id": "power_6",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        1,
+        101
+      ],
+      "x": 402,
+      "y": 153,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_6_icon",
+      "type": "piece",
+      "parent": "power_6",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 156,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "power_6_cooldown",
+      "type": "bar",
+      "parent": "power_6",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 156,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/cooldown",
+      "state": "normal",
+      "value": 0.5
+    },
+    {
+      "id": "power_6_on",
+      "type": "piece",
+      "parent": "power_6",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 402,
+      "y": 153,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/on",
+      "state": "normal"
+    },
+    {
+      "id": "power_7",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        1,
+        121
+      ],
+      "x": 402,
+      "y": 173,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_7_icon",
+      "type": "piece",
+      "parent": "power_7",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 176,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "power_7_cooldown",
+      "type": "bar",
+      "parent": "power_7",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 176,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/cooldown",
+      "state": "normal",
+      "value": 0.5
+    },
+    {
+      "id": "power_7_on",
+      "type": "piece",
+      "parent": "power_7",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 402,
+      "y": 173,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/on",
+      "state": "normal"
+    },
+    {
+      "id": "power_8",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        1,
+        141
+      ],
+      "x": 402,
+      "y": 193,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_8_icon",
+      "type": "piece",
+      "parent": "power_8",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 196,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "power_8_cooldown",
+      "type": "bar",
+      "parent": "power_8",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 196,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/cooldown",
+      "state": "normal",
+      "value": 0.5
+    },
+    {
+      "id": "power_8_on",
+      "type": "piece",
+      "parent": "power_8",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 402,
+      "y": 193,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/on",
+      "state": "normal"
+    },
+    {
+      "id": "power_9",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        1,
+        161
+      ],
+      "x": 402,
+      "y": 213,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_9_icon",
+      "type": "piece",
+      "parent": "power_9",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 216,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "power_9_cooldown",
+      "type": "bar",
+      "parent": "power_9",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 405,
+      "y": 216,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/cooldown",
+      "state": "normal",
+      "value": 0.5
+    },
+    {
+      "id": "power_9_on",
+      "type": "piece",
+      "parent": "power_9",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 402,
+      "y": 213,
+      "width": 22,
+      "height": 22,
+      "piece": "japi_gui/on",
+      "state": "normal"
+    },
+    {
+      "id": "selector",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        0,
+        0
+      ],
+      "x": 401,
+      "y": 52,
+      "width": 24,
+      "height": 24,
+      "piece": "japi_gui/selector",
+      "state": "normal"
+    },
+    {
+      "id": "power_plate",
+      "type": "piece",
+      "anchor": "right",
+      "at": [
+        -29,
+        -56
+      ],
+      "x": 348,
+      "y": 57,
+      "width": 50,
+      "height": 13,
+      "piece": "japi_gui/plate",
+      "state": "normal"
+    },
+    {
+      "id": "power_name",
+      "type": "text",
+      "parent": "power_plate",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 354,
+      "y": 59,
+      "width": 38,
+      "height": 8,
+      "text": "Fireball",
+      "shadow": true
+    },
+    {
+      "id": "cost_plate",
+      "type": "piece",
+      "anchor": "right",
+      "at": [
+        -29,
+        -42
+      ],
+      "x": 380,
+      "y": 71,
+      "width": 18,
+      "height": 13,
+      "piece": "japi_gui/plate",
+      "state": "normal"
+    },
+    {
+      "id": "power_cost",
+      "type": "text",
+      "parent": "cost_plate",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 383,
+      "y": 73,
+      "width": 12,
+      "height": 8,
+      "text": "25",
+      "color": "#bdf3f0",
+      "shadow": true
+    },
+    {
+      "id": "reserve_1_bar",
+      "type": "bar",
+      "anchor": "bottom_right",
+      "at": [
+        -30,
+        -3
+      ],
+      "x": 361,
+      "y": 228,
+      "width": 36,
+      "height": 9,
+      "piece": "japi_gui/reserve_1",
+      "state": "normal",
+      "value": 0.6
+    },
+    {
+      "id": "reserve_1_text",
+      "type": "text",
+      "parent": "reserve_1_bar",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 370,
+      "y": 228,
+      "width": 18,
+      "height": 8,
+      "text": "100",
+      "shadow": true
+    },
+    {
+      "id": "reserve_2_bar",
+      "type": "bar",
+      "anchor": "bottom_right",
+      "at": [
+        -30,
+        -15
+      ],
+      "x": 361,
+      "y": 216,
+      "width": 36,
+      "height": 9,
+      "piece": "japi_gui/reserve_2",
+      "state": "normal",
+      "value": 0.6
+    },
+    {
+      "id": "reserve_2_text",
+      "type": "text",
+      "parent": "reserve_2_bar",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 370,
+      "y": 216,
+      "width": 18,
+      "height": 8,
+      "text": "100",
+      "shadow": true
+    }
+  ]
+}

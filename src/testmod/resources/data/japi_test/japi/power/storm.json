@@ -1,0 +1,7 @@
+{
+  "type": "japi_test:dig",
+  "griefing": true,
+  "icon": {
+    "item": "minecraft:tnt"
+  }
+}

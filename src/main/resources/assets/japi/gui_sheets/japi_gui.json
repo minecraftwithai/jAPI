@@ -1,0 +1,147 @@
+{
+  "format": 1,
+  "sheet": [
+    128,
+    128
+  ],
+  "pieces": {
+    "slot": {
+      "size": [
+        22,
+        22
+      ],
+      "at": {
+        "normal": [
+          0,
+          0
+        ]
+      }
+    },
+    "on": {
+      "size": [
+        22,
+        22
+      ],
+      "at": {
+        "normal": [
+          23,
+          0
+        ]
+      }
+    },
+    "selector": {
+      "size": [
+        24,
+        24
+      ],
+      "at": {
+        "normal": [
+          46,
+          0
+        ]
+      }
+    },
+    "cooldown": {
+      "size": [
+        16,
+        16
+      ],
+      "at": {
+        "normal": [
+          71,
+          0
+        ],
+        "full": [
+          88,
+          0
+        ]
+      },
+      "fill": "up"
+    },
+    "plate": {
+      "size": [
+        12,
+        13
+      ],
+      "at": {
+        "normal": [
+          105,
+          0
+        ]
+      },
+      "stretch": {
+        "type": "nine_slice",
+        "border": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    "unknown": {
+      "size": [
+        16,
+        16
+      ],
+      "at": {
+        "normal": [
+          0,
+          25
+        ]
+      }
+    },
+    "reserve_1": {
+      "size": [
+        12,
+        9
+      ],
+      "at": {
+        "normal": [
+          17,
+          25
+        ],
+        "full": [
+          30,
+          25
+        ]
+      },
+      "stretch": {
+        "type": "nine_slice",
+        "border": [
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "fill": "right"
+    },
+    "reserve_2": {
+      "size": [
+        12,
+        9
+      ],
+      "at": {
+        "normal": [
+          43,
+          25
+        ],
+        "full": [
+          56,
+          25
+        ]
+      },
+      "stretch": {
+        "type": "nine_slice",
+        "border": [
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "fill": "right"
+    }
+  }
+}

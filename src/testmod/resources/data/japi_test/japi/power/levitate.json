@@ -1,0 +1,11 @@
+{
+  "type": "japi_test:effect",
+  "cast": "toggle",
+  "cost": {
+    "japi_test:mana": 5
+  },
+  "cooldown": 20,
+  "icon": {
+    "item": "minecraft:feather"
+  }
+}

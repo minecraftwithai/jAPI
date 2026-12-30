@@ -16,6 +16,7 @@ import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * What a use takes, all together: {@code {"magi:mana": 25, "japi:item": {"item": "minecraft:paper"}}}. Each name is a
@@ -100,7 +101,7 @@ public record Cost(List<CostPart> parts) {
         }
 
         /** With the modifiers of the player and the configuration of the server. */
-        public double amount(ServerPlayer player, CostContext context) {
+        public double amount(Player player, CostContext context) {
             double amount = base;
             for (Map.Entry<String, Double> number : per.entrySet()) {
                 amount += number.getValue() * Math.max(0, context.numbers().getOrDefault(number.getKey(), 0.0));

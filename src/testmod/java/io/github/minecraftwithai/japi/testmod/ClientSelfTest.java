@@ -9,24 +9,34 @@ import io.github.minecraftwithai.japi.api.MasteryView;
 import io.github.minecraftwithai.japi.api.Modifiers;
 import io.github.minecraftwithai.japi.api.NodeView;
 import io.github.minecraftwithai.japi.api.Nodes;
+import io.github.minecraftwithai.japi.api.Powers;
 import io.github.minecraftwithai.japi.api.Progression;
 import io.github.minecraftwithai.japi.api.ReserveView;
 import io.github.minecraftwithai.japi.api.Reserves;
 import io.github.minecraftwithai.japi.api.Stat;
 import io.github.minecraftwithai.japi.client.ClientData;
+import io.github.minecraftwithai.japi.client.PowerKeys;
 import io.github.minecraftwithai.japi.data.Definitions;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
@@ -58,6 +68,8 @@ final class ClientSelfTest {
     }
 
     private static final Deque<Step> STEPS = new ArrayDeque<>();
+    /** How many frames until each one is taken. */
+    private static final Map<String, Integer> PICTURES = new HashMap<>();
     private static Step current;
     private static long started;
     private static LocalPlayer before;
@@ -93,6 +105,58 @@ final class ClientSelfTest {
         step("and ends", () -> { }, () -> Cooldowns.ready(game.player, FIREBALL));
         step("a fight", server(Combat::fight), () -> Combat.isFighting(game.player));
         step("the fight ends", () -> { }, () -> !Combat.isFighting(game.player));
+        step("a bar only with its item", () -> { }, () -> !Powers.hasFocus(game.player, MAGE)
+                && Powers.shownPath(game.player).isEmpty()
+                && Powers.bar(game.player, MAGE).equals(List.of(Optional.of(LEVITATE), Optional.empty())));
+        step("the item in the other hand", server(player -> {
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STICK));
+            Nodes.give(player, SMOKE);
+            Nodes.prepare(player, SMOKE);
+        }), () -> Powers.hasFocus(game.player, MAGE) && Nodes.works(game.player, SMOKE));
+        step("the key turns a power on", () -> press(PowerKeys.USE), () -> Powers.isOn(game.player, LEVITATE)
+                && game.player.hasEffect(MobEffects.GLOWING));
+        step("letting it go changes nothing", () -> letGo(PowerKeys.USE), after(10, () -> Powers.isOn(game.player, LEVITATE)));
+        step("a picture of the bar", () -> picture("bar"), after(5, () -> true));
+        step("another press turns it off", () -> press(PowerKeys.USE), () -> !Powers.isOn(game.player, LEVITATE)
+                && !Cooldowns.ready(game.player, LEVITATE));
+        step("the next power", () -> {
+            letGo(PowerKeys.USE);
+            press(PowerKeys.NEXT);
+            letGo(PowerKeys.NEXT);
+        }, () -> Powers.selected(game.player, MAGE).equals(Optional.of(SMOKE)));
+        step("holding the key keeps it on", () -> press(PowerKeys.USE), after(30, () -> Powers.isOn(game.player, SMOKE)));
+        step("letting it go ends it", () -> letGo(PowerKeys.USE), () -> !Powers.isOn(game.player, SMOKE));
+        step("the smith, with the screen of its mod", server(player -> {
+            Progression.enter(player, SMITH);
+            Progression.setLevel(player, FORGE, 3);
+            for (ResourceLocation node : List.of(TEMPER, BELLOWS)) {
+                Nodes.learn(player, node);
+                Nodes.prepare(player, node);
+            }
+            Reserves.use(player, HEAT, 60);
+            Cooldowns.start(player, BELLOWS, 200, Set.of());
+        }), () -> Powers.bar(game.player, SMITH).size() == 2);
+        step("the key shows the other path", () -> {
+            press(PowerKeys.PATH);
+            letGo(PowerKeys.PATH);
+        }, () -> Powers.shownPath(game.player).equals(Optional.of(SMITH)));
+        step("a picture of the smith", () -> {
+            press(PowerKeys.USE);
+            picture("smith");
+        }, after(5, () -> true));
+        step("with no stick, the smith is what is left", server(player -> {
+            Powers.showPath(player, MAGE);
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        }), () -> !Powers.hasFocus(game.player, MAGE) && Powers.shownPath(game.player).equals(Optional.of(SMITH)));
+        step("the stick again", server(player -> {
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STICK));
+            Powers.showPath(player, SMITH);
+        }), () -> Powers.hasFocus(game.player, MAGE) && Powers.shownPath(game.player).equals(Optional.of(SMITH)));
+        step("back to the mage", () -> {
+            letGo(PowerKeys.USE);
+            press(PowerKeys.PATH);
+            letGo(PowerKeys.PATH);
+        }, () -> Powers.shownPath(game.player).equals(Optional.of(MAGE)));
         step("a modifier from the hand", server(player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BLAZE_ROD))),
                 () -> Modifiers.of(game.player).apply(Stat.COST, 10, FIRE) == 8);
         step("a reload", () -> {
@@ -116,9 +180,12 @@ final class ClientSelfTest {
         }, () -> game.level == null && ClientData.definitions().paths().isEmpty());
         step("coming back finds it saved", () -> game.createWorldOpenFlows().loadLevel(new TitleScreen(), WORLD),
                 () -> playing() && Progression.order(game.player, MAGE).equals(ORDER) && view().storedLevel() == 18
-                        && Reserves.get(game.player, MANA).isPresent() && Nodes.works(game.player, LEVITATE));
-        step("leaving the path", server(player -> Progression.leave(player, MAGE)),
-                () -> Progression.paths(game.player).isEmpty() && view().storedLevel() == 18 && view().activeLevel() == 0);
+                        && Reserves.get(game.player, MANA).isPresent() && Nodes.works(game.player, LEVITATE)
+                        && Powers.selected(game.player, MAGE).equals(Optional.of(SMOKE)));
+        step("leaving the paths", server(player -> {
+            Progression.leave(player, MAGE);
+            Progression.leave(player, SMITH);
+        }), () -> Progression.paths(game.player).isEmpty() && view().storedLevel() == 18 && view().activeLevel() == 0);
     }
 
     @SubscribeEvent
@@ -165,6 +232,47 @@ final class ClientSelfTest {
 
     private static NodeView node(ResourceLocation id) {
         return Nodes.get(Minecraft.getInstance().player, id).orElseThrow();
+    }
+
+    private static void press(KeyMapping key) {
+        KeyMapping.set(key.getKey(), true);
+        KeyMapping.click(key.getKey());
+    }
+
+    private static void letGo(KeyMapping key) {
+        KeyMapping.set(key.getKey(), false);
+    }
+
+    /** True for so many ticks in a row. */
+    private static BooleanSupplier after(int ticks, BooleanSupplier done) {
+        int[] passed = {0};
+        return () -> {
+            passed[0] = done.getAsBoolean() ? passed[0] + 1 : 0;
+            return passed[0] >= ticks;
+        };
+    }
+
+    /** In {@code screenshots}, for someone to look at. */
+    private static void picture(String name) {
+        Minecraft game = Minecraft.getInstance();
+        PICTURES.put(name, 3);
+        game.gui.getChat().clearMessages(true);
+        game.getTutorial().setStep(TutorialSteps.NONE);
+        game.getToasts().clear();
+    }
+
+    @SubscribeEvent
+    static void onFrame(TickEvent.RenderTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            Minecraft game = Minecraft.getInstance();
+            PICTURES.replaceAll((name, frames) -> frames - 1);
+            PICTURES.entrySet().removeIf(picture -> {
+                if (picture.getValue() == 0) {
+                    Screenshot.grab(game.gameDirectory, picture.getKey() + ".png", game.getMainRenderTarget(), text -> { });
+                }
+                return picture.getValue() <= 0;
+            });
+        }
     }
 
     private static ReserveView mana() {

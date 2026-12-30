@@ -5,6 +5,7 @@ import io.github.minecraftwithai.japi.api.Modifiers;
 import io.github.minecraftwithai.japi.client.ClientData;
 import io.github.minecraftwithai.japi.data.DefinitionLoader;
 import io.github.minecraftwithai.japi.progress.PlayerData;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -17,19 +18,19 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
-/** What the server tells the client. The client asks for nothing yet. */
+/** What the server tells the client, and the keys the client tells the server. */
 public final class JapiNetwork {
     /** Add one when a message changes: a client and a server that disagree must not connect. */
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(JapiMod.ID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
     private static int messages;
 
-    /** Paths, levels, experience and nodes. */
+    /** Paths, levels, experience, nodes and the bar. */
     private record GrowthMessage(CompoundTag tag) {
     }
 
-    /** Reserves, cooldowns and the fight. */
+    /** Reserves, cooldowns, the fight and what is on. */
     private record StatusMessage(CompoundTag tag) {
     }
 
@@ -45,6 +46,13 @@ public final class JapiNetwork {
                 buffer -> new StatusMessage(tag(buffer)), message -> ClientData.player().loadStatus(message.tag()));
         toClient(ModifiersMessage.class, ModifiersMessage::write, ModifiersMessage::read,
                 message -> ClientData.setModifiers(message.modifiers()));
+        CHANNEL.messageBuilder(BarMessage.class, messages++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(BarMessage::write).decoder(BarMessage::read).consumerMainThread((message, context) ->
+                        message.handle(Objects.requireNonNull(context.get().getSender()))).add();
+    }
+
+    public static void sendToServer(BarMessage message) {
+        CHANNEL.sendToServer(message);
     }
 
     public static void sendDefinitions(ServerPlayer player) {

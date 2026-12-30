@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -99,6 +100,31 @@ final class Fields {
         throw new DataException("'" + path(name) + "' must be one of " + List.of(words) + ", not " + json.get(name));
     }
 
+    /** One of the constants of an enum, in lower case. @param fallback null for a field that cannot be missing */
+    <T extends Enum<T>> T constant(String name, T fallback, Class<T> type) throws DataException {
+        if (fallback != null && !has(name)) {
+            return fallback;
+        }
+        String value = text(name, null);
+        for (T constant : type.getEnumConstants()) {
+            if (constant.name().toLowerCase(Locale.ROOT).equals(value)) {
+                return constant;
+            }
+        }
+        throw new DataException("'" + path(name) + "' cannot be \"" + value + "\"");
+    }
+
+    /** @param fallback null for a field that cannot be missing */
+    String text(String name, String fallback) throws DataException {
+        if (fallback != null && !has(name)) {
+            return fallback;
+        }
+        if (get(name) instanceof JsonPrimitive value && value.isString()) {
+            return value.getAsString();
+        }
+        throw new DataException("'" + path(name) + "' must be a text");
+    }
+
     /** The objects of a list, which may be empty. */
     List<Fields> objects(String name) throws DataException {
         JsonElement list = get(name);
@@ -146,6 +172,10 @@ final class Fields {
         return List.copyOf(values);
     }
 
+    Set<String> keys() {
+        return json.keySet();
+    }
+
     /** Every name of the object, which must be ids. */
     List<ResourceLocation> names() throws DataException {
         List<ResourceLocation> names = new ArrayList<>();
@@ -182,7 +212,8 @@ final class Fields {
         return value.getAsJsonArray();
     }
 
-    private String path(String name) {
+    /** The name with all that is above it, for the messages. */
+    String path(String name) {
         return where.isEmpty() ? name : where + "." + name;
     }
 

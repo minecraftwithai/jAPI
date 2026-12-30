@@ -31,7 +31,8 @@ public final class ProgressionGameTests {
     public static void goodFilesLoadAndBadOnesAreLeftOut(GameTestHelper helper) {
         equal(helper, 2, DefinitionLoader.current().paths().size(), "paths");
         equal(helper, 4, DefinitionLoader.current().masteries().size(), "masteries");
-        equal(helper, 9, DefinitionLoader.current().nodes().size(), "nodes, without the circle and the one that needs it");
+        equal(helper, 11, DefinitionLoader.current().nodes().size(), "nodes, without the circle, the one that needs it and the one with no power");
+        equal(helper, 6, DefinitionLoader.current().powers().size(), "powers, without the one of no type");
         helper.succeed();
     }
 

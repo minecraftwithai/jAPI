@@ -1,0 +1,597 @@
+{
+  "name": "japi_gui",
+  "kind": "gui",
+  "size": 16,
+  "seed": 0,
+  "mode": "compose",
+  "reference": null,
+  "vanilla": null,
+  "compose": {
+    "legend": {
+      "k": "#16161a",
+      "l": "#b9bac2",
+      "m": "#83848d",
+      "d": "#4b4c54",
+      "s": "#1c1c22b8",
+      "t": "#0c0c1090",
+      "w": "#ffffff",
+      "v": "#d5d7de",
+      "g": "#8d919c",
+      "G": "#eaffb0",
+      "H": "#8fe04a",
+      "I": "#4c9a2c",
+      "0": "#ffffff01",
+      "c": "#ffffff8c",
+      "p": "#101014a8",
+      "e": "#2a2b32",
+      "1": "#bdf3f0",
+      "2": "#4fc4c4",
+      "3": "#2b8790",
+      "4": "#ffe3a6",
+      "5": "#eda13a",
+      "6": "#b0651d",
+      "q": "#e4e5ea",
+      "r": "#6d6f7a"
+    },
+    "materials": {},
+    "layers": [],
+    "faces": {},
+    "reference": null,
+    "model": null,
+    "version": "1.20.1"
+  },
+  "block": null,
+  "particle": null,
+  "gui": {
+    "pieces": [
+      {
+        "name": "slot",
+        "size": [
+          22,
+          22
+        ],
+        "layers": [
+          {
+            "shape": {
+              "type": "grid",
+              "rows": [
+                "kkkkkkkkkkkkkkkkkkkkkk",
+                "klllllllllllllllllllmk",
+                "klkkkkkkkkkkkkkkkkkkdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klksssssssssssssssskdk",
+                "klkkkkkkkkkkkkkkkkkkdk",
+                "kmdddddddddddddddddddk",
+                "kkkkkkkkkkkkkkkkkkkkkk"
+              ],
+              "x": 0,
+              "y": 0
+            },
+            "material": null,
+            "shading": "flat",
+            "mirror": "none",
+            "erase": false,
+            "part": null,
+            "face": "all",
+            "cube": null,
+            "through": false
+          }
+        ],
+        "states": {},
+        "replace": [],
+        "stretch": null,
+        "fill": null,
+        "show_at": []
+      },
+      {
+        "name": "on",
+        "size": [
+          22,
+          22
+        ],
+        "layers": [
+          {
+            "shape": {
+              "type": "grid",
+              "rows": [
+                "......................",
+                ".GGGGGGGGGGGGGGGGGGGG.",
+                ".GIIIIIIIIIIIIIIIIIIH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GI................IH.",
+                ".GIIIIIIIIIIIIIIIIIIH.",
+                ".GHHHHHHHHHHHHHHHHHHG.",
+                "......................"
+              ],
+              "x": 0,
+              "y": 0
+            },
+            "material": null,
+            "shading": "flat",
+            "mirror": "none",
+            "erase": false,
+            "part": null,
+            "face": "all",
+            "cube": null,
+            "through": false
+          }
+        ],
+        "states": {},
+        "replace": [],
+        "stretch": null,
+        "fill": null,
+        "show_at": []
+      },
+      {
+        "name": "selector",
+        "size": [
+          24,
+          24
+        ],
+        "layers": [
+          {
+            "shape": {
+              "type": "grid",
+              "rows": [
+                "kkkkkkkkkkkkkkkkkkkkkkkk",
+                "kwwwwwwwwwwwwwwwwwwwwwvk",
+                "kwkkkkkkkkkkkkkkkkkkkkgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwk..................kgk",
+                "kwkkkkkkkkkkkkkkkkkkkkgk",
+                "kvgggggggggggggggggggggk",
+                "kkkkkkkkkkkkkkkkkkkkkkkk"
+              ],
+              "x": 0,
+              "y": 0
+            },
+            "material": null,
+            "shading": "flat",
+            "mirror": "none",
+            "erase": false,
+            "part": null,
+            "face": "all",
+            "cube": null,
+            "through": false
+          }
+        ],
+        "states": {},
+        "replace": [],
+        "stretch": null,
+        "fill": null,
+        "show_at": []
+      },
+      {
+        "name": "cooldown",
+        "size": [
+          16,
+          16
+        ],
+        "layers": [
+          {
+            "shape": {
+              "type": "grid",
+              "rows": [
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000",
+                "0000000000000000"
+              ],
+              "x": 0,
+              "y": 0
+            },
+            "material": null,
+            "shading": "flat",
+            "mirror": "none",
+            "erase": false,
+            "part": null,
+            "face": "all",
+            "cube": null,
+            "through": false
+          }
+        ],
+        "states": {
+          "full": [
+            {
+              "shape": {
+                "type": "grid",
+                "rows": [
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc",
+                  "cccccccccccccccc"
+                ],
+                "x": 0,
+                "y": 0
+              },
+              "material": null,
+              "shading": "flat",
+              "mirror": "none",
+              "erase": false,
+              "part": null,
+              "face": "all",
+              "cube": null,
+              "through": false
+            }
+          ]
+        },
+        "replace": [
+          "full"
+        ],
+        "stretch": null,
+        "fill": "up",
+        "show_at": []
+      },
+      {
+        "name": "plate",
+        "size": [
+          12,
+          13
+        ],
+        "layers": [
+          {
+            "shape": {
+              "type": "grid",
+              "rows": [
+                ".pppppppppp.",
+                "pppppppppppp",
+                "pppppppppppp",
+                "pppppppppppp",
+                "pppppppppppp",
+                "pppppppppppp",
+                "pppppppppppp",
+                "pppppppppppp",
+                "pppppppppppp",
+                "pppppppppppp",
+                "pppppppppppp",
+                "pppppppppppp",
+                ".pppppppppp."
+              ],
+              "x": 0,
+              "y": 0
+            },
+            "material": null,
+            "shading": "flat",
+            "mirror": "none",
+            "erase": false,
+            "part": null,
+            "face": "all",
+            "cube": null,
+            "through": false
+          }
+        ],
+        "states": {},
+        "replace": [],
+        "stretch": {
+          "type": "nine_slice",
+          "border": [
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        "fill": null,
+        "show_at": [
+          [
+            40,
+            13
+          ]
+        ]
+      },
+      {
+        "name": "unknown",
+        "size": [
+          16,
+          16
+        ],
+        "layers": [
+          {
+            "shape": {
+              "type": "grid",
+              "rows": [
+                "................",
+                "................",
+                "......qqqq......",
+                ".....qqqqqq.....",
+                ".....qqrrqqr....",
+                ".....rr..qqr....",
+                "........qqqr....",
+                ".......qqqrr....",
+                ".......qqrr.....",
+                ".......qqr......",
+                "........rr......",
+                ".......qq.......",
+                ".......qqr......",
+                "........rr......",
+                "................",
+                "................"
+              ],
+              "x": 0,
+              "y": 0
+            },
+            "material": null,
+            "shading": "flat",
+            "mirror": "none",
+            "erase": false,
+            "part": null,
+            "face": "all",
+            "cube": null,
+            "through": false
+          }
+        ],
+        "states": {},
+        "replace": [],
+        "stretch": null,
+        "fill": null,
+        "show_at": []
+      },
+      {
+        "name": "reserve_1",
+        "size": [
+          12,
+          9
+        ],
+        "layers": [
+          {
+            "shape": {
+              "type": "grid",
+              "rows": [
+                ".kkkkkkkkkk.",
+                "kkkkkkkkkkkk",
+                "keeeeeeeeeek",
+                "keeeeeeeeeek",
+                "keeeeeeeeeek",
+                "keeeeeeeeeek",
+                "keeeeeeeeeek",
+                "keeeeeeeeeek",
+                ".kkkkkkkkkk."
+              ],
+              "x": 0,
+              "y": 0
+            },
+            "material": null,
+            "shading": "flat",
+            "mirror": "none",
+            "erase": false,
+            "part": null,
+            "face": "all",
+            "cube": null,
+            "through": false
+          }
+        ],
+        "states": {
+          "full": [
+            {
+              "shape": {
+                "type": "grid",
+                "rows": [
+                  "............",
+                  ".1111111111.",
+                  ".2222222222.",
+                  ".2222222222.",
+                  ".2222222222.",
+                  ".2222222222.",
+                  ".3333333333.",
+                  ".3333333333.",
+                  "............"
+                ],
+                "x": 0,
+                "y": 0
+              },
+              "material": null,
+              "shading": "flat",
+              "mirror": "none",
+              "erase": false,
+              "part": null,
+              "face": "all",
+              "cube": null,
+              "through": false
+            }
+          ]
+        },
+        "replace": [],
+        "stretch": {
+          "type": "nine_slice",
+          "border": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "fill": "right",
+        "show_at": [
+          [
+            36,
+            9
+          ]
+        ]
+      },
+      {
+        "name": "reserve_2",
+        "size": [
+          12,
+          9
+        ],
+        "layers": [
+          {
+            "shape": {
+              "type": "grid",
+              "rows": [
+                ".kkkkkkkkkk.",
+                "kkkkkkkkkkkk",
+                "keeeeeeeeeek",
+                "keeeeeeeeeek",
+                "keeeeeeeeeek",
+                "keeeeeeeeeek",
+                "keeeeeeeeeek",
+                "keeeeeeeeeek",
+                ".kkkkkkkkkk."
+              ],
+              "x": 0,
+              "y": 0
+            },
+            "material": null,
+            "shading": "flat",
+            "mirror": "none",
+            "erase": false,
+            "part": null,
+            "face": "all",
+            "cube": null,
+            "through": false
+          }
+        ],
+        "states": {
+          "full": [
+            {
+              "shape": {
+                "type": "grid",
+                "rows": [
+                  "............",
+                  ".4444444444.",
+                  ".5555555555.",
+                  ".5555555555.",
+                  ".5555555555.",
+                  ".5555555555.",
+                  ".6666666666.",
+                  ".6666666666.",
+                  "............"
+                ],
+                "x": 0,
+                "y": 0
+              },
+              "material": null,
+              "shading": "flat",
+              "mirror": "none",
+              "erase": false,
+              "part": null,
+              "face": "all",
+              "cube": null,
+              "through": false
+            }
+          ]
+        },
+        "replace": [],
+        "stretch": {
+          "type": "nine_slice",
+          "border": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "fill": "right",
+        "show_at": [
+          [
+            36,
+            9
+          ]
+        ]
+      }
+    ],
+    "sheet": [
+      128,
+      128
+    ]
+  },
+  "armor": null,
+  "downscale": {
+    "method": "box",
+    "preserve_edges": true
+  },
+  "palette": {
+    "preset": null,
+    "accents": [],
+    "extract": false,
+    "max_colors": null,
+    "ramp_hue_shift": 0.08
+  },
+  "post": {
+    "tiling": "none",
+    "light_direction": "top_left",
+    "max_colors": null,
+    "outline": "none",
+    "outline_color": null,
+    "remove_orphans": false,
+    "clamp": true
+  },
+  "animation": null,
+  "compare_with": null,
+  "in_hand": null,
+  "edits": {},
+  "target": {
+    "version": "1.20.1",
+    "loader": "forge"
+  },
+  "export": null
+}

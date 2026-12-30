@@ -9,12 +9,15 @@ import com.google.gson.JsonParser;
 import io.github.minecraftwithai.japi.api.NodeResult;
 import io.github.minecraftwithai.japi.api.NodeView;
 import io.github.minecraftwithai.japi.api.NodeView.State;
+import io.github.minecraftwithai.japi.api.PowerTypes;
 import io.github.minecraftwithai.japi.data.Definitions;
 import io.github.minecraftwithai.japi.data.Definitions.Kind;
 import io.github.minecraftwithai.japi.data.NodeDefinition;
+import io.github.minecraftwithai.japi.data.PathDefinition;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -25,6 +28,7 @@ class PlayerNodesTest {
     private static final Definitions DATA;
 
     static {
+        PowerTypes.register(id("none"), use -> { });
         node("fire", "'power': 't:fire', 'level': 4");
         node("water", "'power': 't:water', 'level': 5, 'points': 2, 'requires': ['t:fire']");
         node("lava", "'upgrades': 't:fire', 'level': 8");
@@ -55,6 +59,8 @@ class PlayerNodesTest {
                         id("smith"), json("{'masteries': ['t:forge']}")),
                 Kind.MASTERY, Map.of(id("magic"), json("{'caps': [20, 5], 'curve': [10]" + magic + "}"),
                         id("potions"), json("{'caps': [20, 5], 'curve': [10]}"), id("forge"), json("{'cap': 5, 'curve': [10]}")),
+                Kind.POWER, Map.of(id("fire"), json("{'type': 't:none'}"), id("water"), json("{'type': 't:none'}"),
+                        id("brew"), json("{'type': 't:none'}"), id("x"), json("{'type': 't:none'}")),
                 Kind.NODE, nodes), problems);
     }
 
@@ -235,6 +241,48 @@ class PlayerNodesTest {
     }
 
     @Test
+    void theBarKeepsEachPowerInItsPlace() {
+        PathDefinition path = DATA.path(id("wizard")).orElseThrow();
+        PlayerBars bars = player.bars();
+        wizard(20);
+        assertEquals(-1, bars.selected(DATA, path));
+        ready("fire", "aura", "lava");
+        assertEquals(List.of(Optional.of(id("fire")), Optional.empty()), bars.bar(DATA, path), "only powers");
+        bars.settle(DATA, path);
+        ready("brew");
+        bars.settle(DATA, path);
+        assertEquals(List.of(Optional.of(id("fire")), Optional.of(id("brew"))), bars.bar(DATA, path), "the new one goes after");
+        assertTrue(bars.move(DATA, path, id("brew"), 0));
+        assertFalse(bars.move(DATA, path, id("aura"), 0));
+        assertFalse(bars.move(DATA, path, id("brew"), 2));
+        assertTrue(bars.select(DATA, path, 1));
+        assertFalse(bars.select(DATA, path, 2));
+        PlayerData loaded = new PlayerData();
+        loaded.load(player.save());
+        assertEquals(List.of(Optional.of(id("brew")), Optional.of(id("fire"))), loaded.bars().bar(DATA, path));
+        assertEquals(1, loaded.bars().selected(DATA, path));
+        player.nodes().collect(DATA, find("fire"), 1);
+        assertEquals(List.of(Optional.of(id("brew")), Optional.empty()), bars.bar(DATA, path));
+        assertEquals(0, bars.selected(DATA, path), "the place is empty: the first with a power");
+        ready("fire");
+        assertEquals(Optional.of(id("fire")), bars.bar(DATA, path).get(1), "back in its place");
+    }
+
+    @Test
+    void theBarOfAnotherPathIsShownOnlyToWhoIsInIt() {
+        wizard(5);
+        PlayerBars bars = player.bars();
+        assertFalse(bars.show(DATA, id("smith")));
+        player.progress().enter(DATA, id("smith"), List.of());
+        assertTrue(bars.show(DATA, id("smith")));
+        assertEquals(id("smith"), bars.shown(DATA, path -> true).orElseThrow().id());
+        assertEquals(id("wizard"), bars.shown(DATA, path -> path.id().equals(id("wizard"))).orElseThrow().id(), "the smith has no hammer");
+        assertTrue(bars.shown(DATA, path -> false).isEmpty());
+        player.progress().leave(DATA, id("smith"));
+        assertEquals(id("wizard"), bars.shown(DATA, path -> true).orElseThrow().id());
+    }
+
+    @Test
     void wrongNodesAreLeftOutWithWhatNeedsThem() {
         Map<ResourceLocation, JsonElement> nodes = new HashMap<>();
         nodes.put(id("good"), json("{'mastery': 't:magic'}"));
@@ -248,6 +296,7 @@ class PlayerNodesTest {
         nodes.put(id("up"), json("{'mastery': 't:magic', 'upgrades': 't:good'}"));
         nodes.put(id("upup"), json("{'mastery': 't:magic', 'upgrades': 't:up'}"));
         nodes.put(id("other_path"), json("{'mastery': 't:forge', 'requires': ['t:good']}"));
+        nodes.put(id("powerless"), json("{'mastery': 't:magic', 'power': 't:nothing'}"));
         nodes.put(id("nowhere"), json("{'mastery': 't:nothing'}"));
         nodes.put(id("weak"), json("{'mastery': 't:magic', 'weak': {'catalyst': [], 'strength': 0.5}}"));
         Map<String, String> problems = new TreeMap<>();
@@ -263,6 +312,7 @@ class PlayerNodesTest {
         assertTrue(problems.get("both").contains("not both"));
         assertTrue(problems.get("upup").contains("is an upgrade too"));
         assertTrue(problems.get("other_path").contains("of another path"));
+        assertTrue(problems.get("powerless").contains("the power t:nothing does not exist"));
         assertTrue(problems.get("nowhere").contains("t:nothing does not exist"));
         assertTrue(problems.get("weak").contains("at least one item"));
     }

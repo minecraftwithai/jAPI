@@ -1,0 +1,10 @@
+{
+  "type": "japi_test:effect",
+  "cast": "continuous",
+  "cost": {
+    "japi_test:heat": 5
+  },
+  "icon": {
+    "item": "minecraft:leather"
+  }
+}

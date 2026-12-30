@@ -173,6 +173,7 @@ public final class Nodes {
         }
         NodeResult result = nodes(player).prepare(definitions(), node);
         if (result.done()) {
+            PlayerData.require(player).bars().settle(definitions(), definitions().pathOf(node.mastery()).orElseThrow());
             MinecraftForge.EVENT_BUS.post(new NodeEvent.Prepared(player, id));
         }
         return result;

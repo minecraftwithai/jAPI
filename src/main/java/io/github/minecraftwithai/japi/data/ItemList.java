@@ -33,13 +33,17 @@ public record ItemList(List<Wanted> items) {
         List<Wanted> items = new ArrayList<>();
         for (JsonElement one : list) {
             int count = Fields.of(one, where).integer("count", 1, 1, 64 * 36);
-            try {
-                items.add(new Wanted(CraftingHelper.getIngredient(one, false), count));
-            } catch (JsonParseException e) {
-                throw new DataException("'" + where + "': " + e.getMessage());
-            }
+            items.add(new Wanted(ingredient(one, where), count));
         }
         return new ItemList(List.copyOf(items));
+    }
+
+    static Ingredient ingredient(JsonElement json, String where) throws DataException {
+        try {
+            return CraftingHelper.getIngredient(json, false);
+        } catch (JsonParseException e) {
+            throw new DataException("'" + where + "': " + e.getMessage());
+        }
     }
 
     /** The first item the player lacks. */

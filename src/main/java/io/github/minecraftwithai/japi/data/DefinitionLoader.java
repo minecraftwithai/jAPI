@@ -39,8 +39,8 @@ public final class DefinitionLoader extends SimplePreparableReloadListener<Defin
     @Override
     protected void apply(Definitions read, ResourceManager manager, ProfilerFiller profiler) {
         current = read;
-        LOGGER.info("Loaded {} paths, {} masteries, {} reserves and {} nodes", read.paths().size(), read.masteries().size(),
-                read.reserves().size(), read.nodes().size());
+        LOGGER.info("Loaded {} paths, {} masteries, {} reserves, {} powers and {} nodes", read.paths().size(), read.masteries().size(),
+                read.reserves().size(), read.powers().size(), read.nodes().size());
     }
 
     private static Map<ResourceLocation, JsonElement> files(ResourceManager manager, String folder) {

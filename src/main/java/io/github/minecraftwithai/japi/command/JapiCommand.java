@@ -19,9 +19,11 @@ import io.github.minecraftwithai.japi.api.NodeResult;
 import io.github.minecraftwithai.japi.api.NodeView;
 import io.github.minecraftwithai.japi.api.Nodes;
 import io.github.minecraftwithai.japi.api.PathResult;
+import io.github.minecraftwithai.japi.api.Powers;
 import io.github.minecraftwithai.japi.api.Progression;
 import io.github.minecraftwithai.japi.api.ReserveView;
 import io.github.minecraftwithai.japi.api.Reserves;
+import io.github.minecraftwithai.japi.api.UseResult;
 import io.github.minecraftwithai.japi.data.DefinitionLoader;
 import io.github.minecraftwithai.japi.data.MasteryDefinition;
 import io.github.minecraftwithai.japi.data.NodeDefinition;
@@ -29,6 +31,7 @@ import io.github.minecraftwithai.japi.data.PathDefinition;
 import io.github.minecraftwithai.japi.data.ReserveDefinition;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Locale;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
@@ -49,6 +52,11 @@ public final class JapiCommand {
             Component.translatable("commands.japi.path." + ((PathResult) result).name().toLowerCase(Locale.ROOT)));
     private static final DynamicCommandExceptionType NODE_FAILED =
             new DynamicCommandExceptionType(result -> ((NodeResult) result).message());
+    private static final DynamicCommandExceptionType USE_FAILED = new DynamicCommandExceptionType(Component.class::cast);
+    private static final SimpleCommandExceptionType NOT_ON =
+            new SimpleCommandExceptionType(Component.translatable("commands.japi.not_on"));
+    private static final SimpleCommandExceptionType NOT_IN_BAR =
+            new SimpleCommandExceptionType(Component.translatable("commands.japi.not_in_bar"));
     private static final SimpleCommandExceptionType NOT_IN_PATH =
             new SimpleCommandExceptionType(Component.translatable("commands.japi.not_in_path"));
     private static final SimpleCommandExceptionType NO_RESERVE =
@@ -90,6 +98,11 @@ public final class JapiCommand {
                         .then(node("prepare", Nodes::prepare))
                         .then(node("collect", Nodes::collect))
                         .then(node("forget", (player, node) -> Nodes.forget(player, node) ? NodeResult.DONE : NodeResult.NOT_LEARNED)))
+                .then(Commands.literal("power")
+                        .then(Commands.literal("use").then(player().then(id("node", NODES).executes(JapiCommand::use))))
+                        .then(Commands.literal("stop").then(player().then(id("node", NODES).executes(JapiCommand::stop)))))
+                .then(Commands.literal("bar").then(player().then(id("node", NODES)
+                        .then(Commands.argument("place", IntegerArgumentType.integer(1, 100)).executes(JapiCommand::place)))))
                 .then(Commands.literal("reserve").then(player().then(id("reserve", RESERVES)
                         .then(Commands.argument("value", DoubleArgumentType.doubleArg(0, 1e9))
                                 .executes(context -> reserve(context, id(context, "reserve")))
@@ -116,6 +129,41 @@ public final class JapiCommand {
             }
             return tell(context, 1, () -> Component.translatable("commands.japi.node." + action, player.getDisplayName(), node.name()));
         })));
+    }
+
+    private static int use(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = target(context);
+        UseResult result = Powers.use(player, id(context, "node"));
+        if (!result.done()) {
+            throw USE_FAILED.create(result.reasons().get(0));
+        }
+        return tell(context, 1, () -> Component.translatable("commands.japi.power.use", player.getDisplayName(), nodeName(context)));
+    }
+
+    private static int stop(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = target(context);
+        if (!Powers.stop(player, id(context, "node"))) {
+            throw NOT_ON.create();
+        }
+        return tell(context, 1, () -> Component.translatable("commands.japi.power.stop", player.getDisplayName(), nodeName(context)));
+    }
+
+    /** Puts a power in a place of the bar, from 1. */
+    private static int place(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = target(context);
+        ResourceLocation id = id(context, "node");
+        int place = IntegerArgumentType.getInteger(context, "place");
+        Optional<PathDefinition> path = DefinitionLoader.current().node(id)
+                .flatMap(node -> DefinitionLoader.current().pathOf(node.mastery()));
+        if (path.isEmpty() || !Powers.move(player, path.get().id(), id, place - 1)) {
+            throw NOT_IN_BAR.create();
+        }
+        return tell(context, 1, () -> Component.translatable("commands.japi.bar", nodeName(context), place));
+    }
+
+    /** Of a node that exists. */
+    private static Component nodeName(CommandContext<CommandSourceStack> context) {
+        return DefinitionLoader.current().node(id(context, "node")).orElseThrow().name();
     }
 
     private static int info(CommandContext<CommandSourceStack> context, ServerPlayer player) {

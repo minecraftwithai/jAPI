@@ -1,0 +1,11 @@
+{
+  "type": "japi_test:effect",
+  "cast": "continuous",
+  "cost": {
+    "japi_test:mana": 4
+  },
+  "when": [
+    "japi:calm"
+  ],
+  "icon": "japi_test:test_gui/smoke"
+}

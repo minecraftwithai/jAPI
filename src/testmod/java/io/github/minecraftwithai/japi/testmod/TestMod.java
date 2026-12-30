@@ -33,9 +33,12 @@ public final class TestMod {
     static final ResourceLocation CALM_MIND = id("calm_mind");
     static final ResourceLocation FORBIDDEN = id("forbidden");
     static final ResourceLocation BREW = id("brew");
+    static final ResourceLocation TEMPER = id("temper");
+    static final ResourceLocation BELLOWS = id("bellows");
 
     /** Who holds a blaze rod pays 20% less for fire, as the wand of a mod would do. */
     public TestMod() {
+        TestPowers.register();
         MinecraftForge.EVENT_BUS.addListener((GatherModifiersEvent event) -> {
             if (event.getEntity().getMainHandItem().is(Items.BLAZE_ROD)) {
                 event.add(Modifier.percent(id("ember_wand"), Stat.COST, -0.2).onlyFor(FIRE));

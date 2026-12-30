@@ -16,6 +16,7 @@ final class ClientEvents {
     @SubscribeEvent
     static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientData.clear();
+        PowerKeys.forget();
     }
 
     /** The server does not send each tick of a cooldown. */
@@ -24,6 +25,9 @@ final class ClientEvents {
         Minecraft game = Minecraft.getInstance();
         if (event.phase == TickEvent.Phase.END && game.level != null && !game.isPaused()) {
             ClientData.player().timers().tick();
+            if (game.player != null) {
+                PowerKeys.tick(game.player);
+            }
         }
     }
 }

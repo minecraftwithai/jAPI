@@ -9,10 +9,11 @@ O projeto inteiro está em [jAPI.md](jAPI.md). O primeiro mod a usá-la é o [Ma
 - **Etapa 1:** caminhos, maestrias, posições, níveis e experiência.
 - **Etapa 2:** reservas (como mana e calor), custos, esperas, combate e modificadores.
 - **Etapa 3:** nós da árvore, pontos, aprender com catalisador, preparar e recolher.
+- **Etapa 4:** poderes (instantâneo, contínuo e liga e desliga), barra na tela e atalhos.
 
 Tudo fica salvo no jogador e chega ao cliente.
 
-O mod escreve os arquivos em `data/<mod>/japi/`, nas pastas `path/`, `mastery/`, `reserve/` e `node/` (formato na seção 15 do [jAPI.md](jAPI.md)). Em Java:
+O mod escreve os arquivos em `data/<mod>/japi/`, nas pastas `path/`, `mastery/`, `reserve/`, `node/` e `power/` (formato na seção 15 do [jAPI.md](jAPI.md)). Em Java:
 
 ```java
 Progression.enter(player, WIZARD, List.of(MAGIC, POTIONS, TRANSMUTATION)); // da principal à terciária
@@ -33,6 +34,20 @@ Nodes.works(player, SHRINK);                       // vale agora? nos dois lados
 Nodes.missing(player, SHRINK);                     // o que falta, em texto
 ```
 
+O que um poder faz é código do mod. O arquivo em `power/` traz os números, e a jAPI confere e cobra tudo antes de chamar:
+
+```java
+PowerTypes.register(HEAL, use -> use.player().heal((float) use.value("strength", 4)));
+
+Powers.use(player, HEAL_NODE);                     // pelo nó que ensina; diz o motivo se não der
+Powers.isOn(player, FLY_NODE);                     // está ligado? nos dois lados
+WorldRules.breakBlock(player, pos, true);          // respeita terreno protegido
+```
+
+Um poder que dura implementa `PowerType` com `start`, `tick` e `stop`.
+
+A barra aparece sozinha quando há um caminho. **R** usa, as **setas para cima e para baixo** escolhem e a **seta para a direita** troca de caminho; tudo muda nos controles do jogo. Para dar a sua cara, o mod aponta `bar` do caminho para um arquivo dele em `assets/<mod>/gui_screens/` (seção 16 do [jAPI.md](jAPI.md)).
+
 Onde se pode aprender, preparar ou recolher (um altar, por exemplo) é o mod quem decide: ele chama `Nodes` dali.
 
 Um item, armadura ou passiva muda números respondendo a um aviso. A jAPI pergunta de novo a cada uso, então tirar o item acaba com o efeito na hora:
@@ -46,7 +61,7 @@ static void onModifiers(GatherModifiersEvent event) {
 }
 ```
 
-Avisos, no barramento do Forge: `PathEvent.Entering` (pode cancelar), `Entered`, `Left` e `Reordered`; `MasteryLevelEvent`; `ReserveEvent.Exhausted` e `Rested`; `NodeEvent.Learning` (pode cancelar), `Discovered`, `Learned`, `Prepared` e `Collected`; `GatherModifiersEvent`.
+Avisos, no barramento do Forge: `PathEvent.Entering` (pode cancelar), `Entered`, `Left` e `Reordered`; `MasteryLevelEvent`; `ReserveEvent.Exhausted` e `Rested`; `NodeEvent.Learning` (pode cancelar), `Discovered`, `Learned`, `Prepared` e `Collected`; `PowerEvent.Using` (pode cancelar), `Used` e `Stopped`; `GatherModifiersEvent`; no cliente, `FillScreenEvent`.
 
 ## Comando
 
@@ -60,6 +75,8 @@ Para quem tem permissão de operador:
 /japi level <jogador> <maestria> <nível>
 /japi xp <jogador> <maestria> <valor> [fonte]
 /japi node discover|learn|give|prepare|collect|forget <jogador> <nó>
+/japi power use|stop <jogador> <nó>
+/japi bar <jogador> <nó> <lugar>
 /japi reserve <jogador> <reserva> <valor> [chave]
 /japi ready <jogador>            (acaba com as esperas)
 ```
@@ -76,3 +93,5 @@ Precisa do **Java 17** (em `JAVA_HOME`).
 | `./gradlew runGameTestServer` | Testa dentro de um servidor |
 | `./gradlew runClientSelfTest` | Abre o jogo, joga sozinho e fecha. O log termina com `SELF TEST PASSED` |
 | `./gradlew runClient` | Abre o jogo com a jAPI e o mod de teste (um mago e um ferreiro) |
+
+Os desenhos simples da barra vêm dos arquivos em `art/`, feitos com o [texture-gen](https://github.com/minecraftwithai/texture-gen).

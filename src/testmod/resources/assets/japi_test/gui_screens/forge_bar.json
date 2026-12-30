@@ -1,0 +1,130 @@
+{
+  "format": 1,
+  "window": [
+    427,
+    240
+  ],
+  "elements": [
+    {
+      "id": "powers",
+      "type": "group",
+      "anchor": "top",
+      "at": [
+        0,
+        4
+      ],
+      "width": 64,
+      "height": 24
+    },
+    {
+      "id": "power_1",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        1,
+        1
+      ],
+      "width": 22,
+      "height": 22,
+      "piece": "test_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_1_icon",
+      "type": "piece",
+      "parent": "power_1",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "width": 16,
+      "height": 16,
+      "piece": "test_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "power_2",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        21,
+        1
+      ],
+      "width": 22,
+      "height": 22,
+      "piece": "test_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_3",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        41,
+        1
+      ],
+      "width": 22,
+      "height": 22,
+      "piece": "test_gui/slot",
+      "state": "normal"
+    },
+    {
+      "id": "power_3_icon",
+      "type": "piece",
+      "parent": "power_3",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "width": 16,
+      "height": 16,
+      "piece": "test_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "selector",
+      "type": "piece",
+      "parent": "powers",
+      "anchor": "top_left",
+      "at": [
+        0,
+        0
+      ],
+      "width": 24,
+      "height": 24,
+      "piece": "test_gui/selector"
+    },
+    {
+      "id": "heat_bar",
+      "type": "bar",
+      "anchor": "top",
+      "at": [
+        0,
+        32
+      ],
+      "width": 64,
+      "height": 9,
+      "piece": "test_gui/reserve_2",
+      "value": 0.5
+    },
+    {
+      "id": "heat_text",
+      "type": "text",
+      "parent": "heat_bar",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "width": 12,
+      "height": 8,
+      "text": "50",
+      "color": "#ffffff"
+    }
+  ]
+}

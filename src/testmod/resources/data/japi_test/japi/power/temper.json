@@ -1,0 +1,13 @@
+{
+  "type": "japi_test:repair",
+  "cost": {
+    "japi_test:heat": 20
+  },
+  "cooldown": 10,
+  "values": {
+    "strength": 25
+  },
+  "icon": {
+    "item": "minecraft:anvil"
+  }
+}

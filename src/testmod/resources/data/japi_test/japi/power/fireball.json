@@ -1,0 +1,26 @@
+{
+  "type": "japi_test:hurt",
+  "cost": {
+    "japi_test:mana": {
+      "base": 10,
+      "per": {
+        "distance": 1
+      }
+    }
+  },
+  "cooldown": 40,
+  "cooldown_group": "japi_test:big",
+  "tags": [
+    "japi_test:fire"
+  ],
+  "values": {
+    "strength": {
+      "1": 2,
+      "10": 4
+    },
+    "range": 8
+  },
+  "icon": {
+    "item": "minecraft:fire_charge"
+  }
+}
