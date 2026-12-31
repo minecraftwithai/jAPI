@@ -56,6 +56,7 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderArmEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -82,6 +83,7 @@ final class ClientSelfTest {
     private static final Deque<Step> STEPS = new ArrayDeque<>();
     /** How many frames until each one is taken. */
     private static final Map<String, Integer> PICTURES = new HashMap<>();
+    private static int armsDrawn;
     private static Step current;
     private static long started;
     private static LocalPlayer before;
@@ -242,6 +244,14 @@ final class ClientSelfTest {
         }, () -> Powers.shownPath(game.player).equals(Optional.of(MAGE)));
         step("a modifier from the hand", server(player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BLAZE_ROD))),
                 () -> Modifiers.of(game.player).apply(Stat.COST, 10, FIRE) == 8);
+        step("the arm that holds it", () -> armsDrawn = 0, () -> armsDrawn > 0);
+        step("a picture of the arm", () -> picture("arm"), after(20, () -> true));
+        step("another item hides the arm", server(player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FEATHER))),
+                after(20, () -> {
+                    boolean hidden = armsDrawn == 0;
+                    armsDrawn = 0;
+                    return hidden;
+                }));
         step("a reload", () -> {
             oldDefinitions = ClientData.definitions();
             server(player -> player.server.reloadResources(player.server.getPackRepository().getSelectedIds())).run();
@@ -383,6 +393,11 @@ final class ClientSelfTest {
                 return picture.getValue() <= 0;
             });
         }
+    }
+
+    @SubscribeEvent
+    static void onArm(RenderArmEvent event) {
+        armsDrawn++;
     }
 
     private static ReserveView mana() {

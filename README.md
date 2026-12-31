@@ -77,6 +77,8 @@ static void onModifiers(GatherModifiersEvent event) {
 }
 ```
 
+Para a mão do jogador aparecer segurando um item em primeira pessoa, basta listar o item em `data/japi/tags/items/shown_hand.json` (seção 16 do [jAPI.md](jAPI.md)).
+
 Avisos, no barramento do Forge: `PathEvent.Entering` (pode cancelar), `Entered`, `Left` e `Reordered`; `MasteryLevelEvent`; `ReserveEvent.Exhausted` e `Rested`; `NodeEvent.Learning` (pode cancelar), `Discovered`, `Learned`, `Prepared` e `Collected`; `PowerEvent.Using` (pode cancelar), `Used` e `Stopped`; `GatherModifiersEvent`; no cliente, `FillScreenEvent`.
 
 ## Comando
