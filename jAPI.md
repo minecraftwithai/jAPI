@@ -450,6 +450,19 @@ Nomes que a jAPI preenche na barra (**já funciona**):
 - Cada arquivo tem a versão do formato. Versão que a jAPI não conhece: aviso no log.
 - Arquivo que falta ou está errado: a jAPI usa a peça simples dela, escreve o nome no log e o jogo segue.
 
+**A mão que segura** (**já funciona**)
+
+Em primeira pessoa, o jogo esconde o braço de quem segura um item. Para mostrar a mão, com a pele do próprio jogador, o mod lista os itens em `data/japi/tags/items/shown_hand.json`:
+
+```json
+{ "values": ["magi:oak_wand"] }
+```
+
+- O item se apoia na palma pela posição `firstperson_righthand` do modelo dele, como sempre. O centro da palma direita fica em `(-1,9, 3,2, -1,3)`: é o `translation` que põe ali o meio do modelo, o ponto `(8, 8, 8)`.
+- Vale para as duas mãos: a esquerda é o reflexo da direita.
+- O braço e o item baixam na troca de item e se movem juntos no golpe.
+- Em terceira pessoa nada muda.
+
 ## 17. O que não entra na jAPI
 
 - Itens, blocos, mobs, biomas, estruturas e receitas.
