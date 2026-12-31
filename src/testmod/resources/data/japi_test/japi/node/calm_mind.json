@@ -1,1 +1,8 @@
-{ "mastery": "japi_test:spells", "level": 3, "discovery": "needed" }
+{
+  "mastery": "japi_test:spells",
+  "level": 3,
+  "discovery": "needed",
+  "icon": {
+    "item": "minecraft:lily_pad"
+  }
+}

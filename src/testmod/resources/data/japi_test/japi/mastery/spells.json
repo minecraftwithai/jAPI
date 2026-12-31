@@ -1,8 +1,25 @@
 {
-  "caps": [20, 14, 7],
-  "curve": { "base": 100, "growth": 1.1 },
-  "repeat": { "drop": 0.2, "minimum": 0.2, "recover": 1200 },
+  "caps": [
+    20,
+    14,
+    7
+  ],
+  "curve": {
+    "base": 100,
+    "growth": 1.1
+  },
+  "repeat": {
+    "drop": 0.2,
+    "minimum": 0.2,
+    "recover": 1200
+  },
   "sources": {
-    "japi_test:cast": { "amount": 10, "per_day": 200 }
+    "japi_test:cast": {
+      "amount": 10,
+      "per_day": 200
+    }
+  },
+  "icon": {
+    "item": "minecraft:blaze_powder"
   }
 }

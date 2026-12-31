@@ -25,12 +25,17 @@ public record GuiScreen(ResourceLocation id, List<Element> elements) {
         TOP_LEFT(0, 0), TOP(1, 0), TOP_RIGHT(2, 0), LEFT(0, 1), CENTER(1, 1), RIGHT(2, 1), BOTTOM_LEFT(0, 2), BOTTOM(1, 2),
         BOTTOM_RIGHT(2, 2);
 
-        private final int across;
-        private final int down;
+        final int across;
+        final int down;
 
         Anchor(int across, int down) {
             this.across = across;
             this.down = down;
+        }
+
+        /** Whether what is above it pushes it down. */
+        public boolean isTop() {
+            return down == 0;
         }
     }
 
@@ -42,6 +47,17 @@ public record GuiScreen(ResourceLocation id, List<Element> elements) {
         public int centerY() {
             return y + height / 2;
         }
+
+        public boolean contains(double pointX, double pointY) {
+            return pointX >= x && pointX < x + width && pointY >= y && pointY < y + height;
+        }
+
+        /** The smallest one with both inside. */
+        public Rect with(Rect other) {
+            int left = Math.min(x, other.x);
+            int top = Math.min(y, other.y);
+            return new Rect(left, top, Math.max(x + width, other.x + other.width) - left, Math.max(y + height, other.y + other.height) - top);
+        }
     }
 
     public record Size(int width, int height) {
@@ -52,10 +68,12 @@ public record GuiScreen(ResourceLocation id, List<Element> elements) {
      * @param sheet  with {@code piece}, for a piece or a bar
      * @param value  of a bar, from 0 to 1
      * @param text   the example in the file, for who has nothing else to write
+     * @param wrap   how wide a text may be before it goes on in another line; 0 for one line
+     * @param thickness of a line
      */
     public record Element(String id, Type type, Optional<String> parent, Anchor anchor, int atX, int atY, Size size,
                           Optional<ResourceLocation> sheet, String piece, String state, double value, String text,
-                          int color, boolean shadow) {
+                          int color, boolean shadow, int wrap, int thickness) {
     }
 
     public static GuiScreen read(ResourceLocation id, JsonElement json) throws DataException {
@@ -94,16 +112,12 @@ public record GuiScreen(ResourceLocation id, List<Element> elements) {
                 fields.constant("anchor", Anchor.TOP_LEFT, Anchor.class), at.get(0), at.get(1),
                 new Size(fields.integer("width", 0, 0, 10_000), fields.integer("height", 0, 0, 10_000)), sheet, piece,
                 fields.text("state", GuiSheet.NORMAL), fields.number("value", 1, 0, 1), fields.text("text", ""),
-                color(fields), fields.bool("shadow", true));
+                fields.has("color") ? Fields.color(fields.get("color"), fields.path("color")) : 0xffffffff, fields.bool("shadow", true),
+                fields.integer("wrap", 0, 0, 10_000), fields.integer("thickness", 1, 1, 100));
     }
 
-    private static int color(Fields fields) throws DataException {
-        String color = fields.text("color", "#ffffff");
-        if (!color.matches("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) {
-            throw new DataException("'" + fields.path("color") + "' must be such as \"#ffcc00\", not \"" + color + "\"");
-        }
-        int alpha = color.length() == 9 ? Integer.parseInt(color.substring(7), 16) : 255;
-        return alpha << 24 | Integer.parseInt(color.substring(1, 7), 16);
+    public Optional<Element> element(String name) {
+        return elements.stream().filter(element -> element.id().equals(name)).findFirst();
     }
 
     /**

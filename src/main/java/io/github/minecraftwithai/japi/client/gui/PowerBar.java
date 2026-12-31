@@ -11,6 +11,7 @@ import io.github.minecraftwithai.japi.api.client.FillScreenEvent;
 import io.github.minecraftwithai.japi.api.client.Look;
 import io.github.minecraftwithai.japi.client.ClientData;
 import io.github.minecraftwithai.japi.data.Cost.ReserveCost;
+import io.github.minecraftwithai.japi.api.CostPart;
 import io.github.minecraftwithai.japi.data.Definitions;
 import io.github.minecraftwithai.japi.data.GuiScreen;
 import io.github.minecraftwithai.japi.data.GuiScreen.Element;
@@ -20,8 +21,9 @@ import io.github.minecraftwithai.japi.data.NodeDefinition;
 import io.github.minecraftwithai.japi.data.PathDefinition;
 import io.github.minecraftwithai.japi.data.PowerDefinition;
 import io.github.minecraftwithai.japi.data.PowerDefinition.Cast;
-import io.github.minecraftwithai.japi.data.PowerDefinition.Icon;
+import io.github.minecraftwithai.japi.data.Icon;
 import io.github.minecraftwithai.japi.data.ReserveDefinition;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -44,8 +46,7 @@ import net.minecraftforge.common.MinecraftForge;
  * {@code power_1}, {@code power_1_icon}, {@code reserve_1_bar} or, by the name of the reserve, {@code heat_bar}.
  */
 public final class PowerBar {
-    private static final ResourceLocation PLAIN = ResourceLocation.fromNamespaceAndPath(JapiMod.ID, "bar");
-    private static final Icon UNKNOWN = new Icon(false, ResourceLocation.fromNamespaceAndPath(JapiMod.ID, "japi_gui/unknown"));
+    static final Icon UNKNOWN = new Icon(false, ResourceLocation.fromNamespaceAndPath(JapiMod.ID, "japi_gui/unknown"));
     private static final Pattern POWER = Pattern.compile("power_([1-9][0-9]?)(_icon|_cooldown|_on)?");
     private static final Pattern RESERVE = Pattern.compile("(.+)_(bar|text|name|plate)");
     private static final Pattern NUMBERED = Pattern.compile("reserve_[1-9][0-9]?");
@@ -62,7 +63,7 @@ public final class PowerBar {
             return;
         }
         Powers.shownPath(player).flatMap(ClientData.definitions()::path)
-                .ifPresent(path -> path.bar().flatMap(GuiFiles::screen).or(() -> GuiFiles.screen(PLAIN))
+                .ifPresent(path -> GuiFiles.screenOr(path.bar(), "bar")
                         .ifPresent(screen -> draw(graphics, screen, player, path, width, height)));
     }
 
@@ -73,7 +74,7 @@ public final class PowerBar {
         if (selected.isPresent()) {
             moveBeside(screen, GuiPainter.place(screen, width, height, looks), "power_" + (selected.getAsInt() + 1), looks);
         }
-        MinecraftForge.EVENT_BUS.post(new FillScreenEvent(screen.id(), looks));
+        MinecraftForge.EVENT_BUS.post(new FillScreenEvent(screen.id(), path.id(), looks));
         Map<String, Rect> places = GuiPainter.place(screen, width, height, looks);
         GuiPainter.draw(graphics, screen, places, looks);
         for (int slot = 0; slot < bar.size(); slot++) {
@@ -184,11 +185,24 @@ public final class PowerBar {
 
     /** What the power takes from a reserve, with the modifiers of now. Items and health are in the text of the node. */
     private static Optional<Component> cost(LocalPlayer player, PowerDefinition power) {
+        return costs(player, power).stream().findFirst().map(ShownCost::amount);
+    }
+
+    /** @param amount as it is written, such as 25 or 5/s */
+    record ShownCost(ReserveDefinition reserve, Component amount) {
+    }
+
+    static List<ShownCost> costs(LocalPlayer player, PowerDefinition power) {
         CostContext context = new CostContext(power.id(), power.tags(), Map.of(), Optional.empty());
-        return power.cost().parts().stream().filter(ReserveCost.class::isInstance).map(ReserveCost.class::cast)
-                .map(part -> part.amount(player, context)).filter(amount -> amount > 0).findFirst()
-                .map(amount -> power.cast() == Cast.INSTANT ? Component.literal(number(amount))
-                        : Component.translatable("japi.bar.per_second", number(amount)));
+        List<ShownCost> costs = new ArrayList<>();
+        for (CostPart part : power.cost().parts()) {
+            if (part instanceof ReserveCost cost && cost.amount(player, context) > 0) {
+                String amount = number(cost.amount(player, context));
+                costs.add(new ShownCost(cost.reserve(), power.cast() == Cast.INSTANT ? Component.literal(amount)
+                        : Component.translatable("japi.bar.per_second", amount)));
+            }
+        }
+        return costs;
     }
 
     private static void fillReserve(Look look, ReserveView reserve, String what) {

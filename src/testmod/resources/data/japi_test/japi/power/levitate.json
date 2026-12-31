@@ -7,5 +7,9 @@
   "cooldown": 20,
   "icon": {
     "item": "minecraft:feather"
+  },
+  "effects": {
+    "start": "japi_test:sparks",
+    "during": "japi_test:halo"
   }
 }

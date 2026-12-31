@@ -13,6 +13,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import io.github.minecraftwithai.japi.JapiMod;
 import io.github.minecraftwithai.japi.api.Cooldowns;
+import io.github.minecraftwithai.japi.api.Effects;
 import io.github.minecraftwithai.japi.api.ExperienceResult;
 import io.github.minecraftwithai.japi.api.MasteryView;
 import io.github.minecraftwithai.japi.api.NodeResult;
@@ -23,6 +24,7 @@ import io.github.minecraftwithai.japi.api.Powers;
 import io.github.minecraftwithai.japi.api.Progression;
 import io.github.minecraftwithai.japi.api.ReserveView;
 import io.github.minecraftwithai.japi.api.Reserves;
+import io.github.minecraftwithai.japi.api.Trees;
 import io.github.minecraftwithai.japi.api.UseResult;
 import io.github.minecraftwithai.japi.data.DefinitionLoader;
 import io.github.minecraftwithai.japi.data.MasteryDefinition;
@@ -108,6 +110,11 @@ public final class JapiCommand {
                                 .executes(context -> reserve(context, id(context, "reserve")))
                                 .then(Commands.argument("key", ResourceLocationArgument.id())
                                         .executes(context -> reserve(context, id(context, "key"))))))))
+                .then(Commands.literal("tree").then(player().then(id("path", PATHS).executes(JapiCommand::tree))))
+                .then(Commands.literal("effect").then(Commands.argument("effect", ResourceLocationArgument.id())
+                        .executes(context -> effect(context, 1))
+                        .then(Commands.argument("ticks", IntegerArgumentType.integer(1, 72000))
+                                .executes(context -> effect(context, IntegerArgumentType.getInteger(context, "ticks"))))))
                 .then(Commands.literal("ready").then(player().executes(JapiCommand::ready)))
                 .then(Commands.literal("xp").then(player().then(id("mastery", MASTERIES)
                         .then(Commands.argument("amount", DoubleArgumentType.doubleArg(0, 1e9))
@@ -206,6 +213,23 @@ public final class JapiCommand {
         ReserveView view = Reserves.get(player, reserve, key).orElseThrow();
         return tell(context, 1, () -> Component.translatable("commands.japi.reserve", player.getDisplayName(),
                 reserveName(reserve), number(view.value()), number(view.max())));
+    }
+
+    /** Opens the tree to be changed, from anywhere. */
+    private static int tree(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = target(context);
+        ResourceLocation path = id(context, "path");
+        if (!Trees.openToChange(player, path, who -> true)) {
+            throw PATH_FAILED.create(PathResult.NOT_IN);
+        }
+        return tell(context, 1, () -> Component.translatable("commands.japi.tree", player.getDisplayName(), pathName(path)));
+    }
+
+    /** Plays an effect where the command is. The server does not know which effects exist. */
+    private static int effect(CommandContext<CommandSourceStack> context, int ticks) {
+        ResourceLocation effect = id(context, "effect");
+        Effects.play(context.getSource().getLevel(), effect, context.getSource().getPosition(), ticks);
+        return tell(context, 1, () -> Component.translatable("commands.japi.effect", effect.toString()));
     }
 
     private static int ready(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

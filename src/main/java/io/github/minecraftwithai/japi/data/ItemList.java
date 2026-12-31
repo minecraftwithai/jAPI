@@ -20,8 +20,8 @@ public record ItemList(List<Wanted> items) {
     public record Wanted(Ingredient item, int count) {
         public Component describe() {
             ItemStack[] examples = item.getItems();
-            return Component.translatable("japi.item", count,
-                    examples.length > 0 ? examples[0].getHoverName() : Component.literal("?"));
+            Component name = examples.length > 0 ? examples[0].getHoverName() : Component.literal("?");
+            return count == 1 ? name : Component.translatable("japi.item", count, name);
         }
     }
 

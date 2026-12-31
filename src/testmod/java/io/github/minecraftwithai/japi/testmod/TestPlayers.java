@@ -1,13 +1,17 @@
 package io.github.minecraftwithai.japi.testmod;
 
 import com.mojang.authlib.GameProfile;
+import io.github.minecraftwithai.japi.api.NodeView;
+import io.github.minecraftwithai.japi.api.Nodes;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.UUID;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 
 /** What every game test needs. */
@@ -33,6 +37,10 @@ final class TestPlayers {
         ServerPlayer player = join(helper);
         helper.onEachTick(player::doTick);
         return player;
+    }
+
+    static boolean learned(Player player, ResourceLocation node) {
+        return Nodes.get(player, node).filter(NodeView::learned).isPresent();
     }
 
     static int run(ServerPlayer player, String command) {

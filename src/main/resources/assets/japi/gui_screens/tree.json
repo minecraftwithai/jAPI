@@ -1,0 +1,375 @@
+{
+  "format": 1,
+  "window": [
+    427,
+    240
+  ],
+  "elements": [
+    {
+      "id": "root",
+      "type": "group",
+      "anchor": "center",
+      "at": [
+        0,
+        14
+      ],
+      "x": 81,
+      "y": 50,
+      "width": 264,
+      "height": 168
+    },
+    {
+      "id": "tab_2",
+      "type": "piece",
+      "parent": "root",
+      "anchor": "top_left",
+      "at": [
+        32,
+        -28
+      ],
+      "x": 113,
+      "y": 22,
+      "width": 28,
+      "height": 32,
+      "piece": "japi_gui/tab",
+      "state": "normal"
+    },
+    {
+      "id": "tab_2_icon",
+      "type": "piece",
+      "parent": "tab_2",
+      "anchor": "center",
+      "at": [
+        0,
+        1
+      ],
+      "x": 119,
+      "y": 31,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "tab_3",
+      "type": "piece",
+      "parent": "root",
+      "anchor": "top_left",
+      "at": [
+        64,
+        -28
+      ],
+      "x": 145,
+      "y": 22,
+      "width": 28,
+      "height": 32,
+      "piece": "japi_gui/tab",
+      "state": "normal"
+    },
+    {
+      "id": "tab_3_icon",
+      "type": "piece",
+      "parent": "tab_3",
+      "anchor": "center",
+      "at": [
+        0,
+        1
+      ],
+      "x": 151,
+      "y": 31,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "tab_4",
+      "type": "piece",
+      "parent": "root",
+      "anchor": "top_left",
+      "at": [
+        96,
+        -28
+      ],
+      "x": 177,
+      "y": 22,
+      "width": 28,
+      "height": 32,
+      "piece": "japi_gui/tab",
+      "state": "normal"
+    },
+    {
+      "id": "tab_4_icon",
+      "type": "piece",
+      "parent": "tab_4",
+      "anchor": "center",
+      "at": [
+        0,
+        1
+      ],
+      "x": 183,
+      "y": 31,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "tab_5",
+      "type": "piece",
+      "parent": "root",
+      "anchor": "top_left",
+      "at": [
+        128,
+        -28
+      ],
+      "x": 209,
+      "y": 22,
+      "width": 28,
+      "height": 32,
+      "piece": "japi_gui/tab",
+      "state": "normal"
+    },
+    {
+      "id": "tab_5_icon",
+      "type": "piece",
+      "parent": "tab_5",
+      "anchor": "center",
+      "at": [
+        0,
+        1
+      ],
+      "x": 215,
+      "y": 31,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "tab_6",
+      "type": "piece",
+      "parent": "root",
+      "anchor": "top_left",
+      "at": [
+        160,
+        -28
+      ],
+      "x": 241,
+      "y": 22,
+      "width": 28,
+      "height": 32,
+      "piece": "japi_gui/tab",
+      "state": "normal"
+    },
+    {
+      "id": "tab_6_icon",
+      "type": "piece",
+      "parent": "tab_6",
+      "anchor": "center",
+      "at": [
+        0,
+        1
+      ],
+      "x": 247,
+      "y": 31,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "tab_7",
+      "type": "piece",
+      "parent": "root",
+      "anchor": "top_left",
+      "at": [
+        192,
+        -28
+      ],
+      "x": 273,
+      "y": 22,
+      "width": 28,
+      "height": 32,
+      "piece": "japi_gui/tab",
+      "state": "normal"
+    },
+    {
+      "id": "tab_7_icon",
+      "type": "piece",
+      "parent": "tab_7",
+      "anchor": "center",
+      "at": [
+        0,
+        1
+      ],
+      "x": 279,
+      "y": 31,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "tab_8",
+      "type": "piece",
+      "parent": "root",
+      "anchor": "top_left",
+      "at": [
+        224,
+        -28
+      ],
+      "x": 305,
+      "y": 22,
+      "width": 28,
+      "height": 32,
+      "piece": "japi_gui/tab",
+      "state": "normal"
+    },
+    {
+      "id": "tab_8_icon",
+      "type": "piece",
+      "parent": "tab_8",
+      "anchor": "center",
+      "at": [
+        0,
+        1
+      ],
+      "x": 311,
+      "y": 31,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    },
+    {
+      "id": "background",
+      "type": "piece",
+      "parent": "root",
+      "anchor": "top_left",
+      "at": [
+        8,
+        17
+      ],
+      "x": 89,
+      "y": 67,
+      "width": 248,
+      "height": 144,
+      "piece": "japi_gui/background",
+      "state": "normal"
+    },
+    {
+      "id": "window",
+      "type": "piece",
+      "parent": "root",
+      "anchor": "top_left",
+      "at": [
+        0,
+        0
+      ],
+      "x": 81,
+      "y": 50,
+      "width": 264,
+      "height": 168,
+      "piece": "japi_gui/window",
+      "state": "normal"
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "parent": "window",
+      "anchor": "top_left",
+      "at": [
+        8,
+        5
+      ],
+      "x": 89,
+      "y": 55,
+      "width": 40,
+      "height": 8,
+      "text": "Mastery",
+      "color": "#ffffff",
+      "shadow": true
+    },
+    {
+      "id": "node_points",
+      "type": "text",
+      "parent": "window",
+      "anchor": "top_right",
+      "at": [
+        -19,
+        5
+      ],
+      "x": 284,
+      "y": 55,
+      "width": 42,
+      "height": 8,
+      "text": "Points: 2",
+      "shadow": true
+    },
+    {
+      "id": "point",
+      "type": "piece",
+      "parent": "window",
+      "anchor": "top_right",
+      "at": [
+        -8,
+        4
+      ],
+      "x": 328,
+      "y": 54,
+      "width": 9,
+      "height": 9,
+      "piece": "japi_gui/point",
+      "state": "normal"
+    },
+    {
+      "id": "level",
+      "type": "text",
+      "parent": "window",
+      "anchor": "top_right",
+      "at": [
+        -82,
+        5
+      ],
+      "x": 226,
+      "y": 55,
+      "width": 37,
+      "height": 8,
+      "text": "Level 6",
+      "shadow": true
+    },
+    {
+      "id": "tab_1",
+      "type": "piece",
+      "parent": "root",
+      "anchor": "top_left",
+      "at": [
+        0,
+        -28
+      ],
+      "x": 81,
+      "y": 22,
+      "width": 28,
+      "height": 32,
+      "piece": "japi_gui/tab",
+      "state": "selected"
+    },
+    {
+      "id": "tab_1_icon",
+      "type": "piece",
+      "parent": "tab_1",
+      "anchor": "center",
+      "at": [
+        0,
+        0
+      ],
+      "x": 87,
+      "y": 30,
+      "width": 16,
+      "height": 16,
+      "piece": "japi_gui/unknown",
+      "state": "normal"
+    }
+  ]
+}

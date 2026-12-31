@@ -137,6 +137,8 @@ public final class Powers {
         } else {
             powers(player).add(use);
         }
+        power.effects().start().ifPresent(effect -> Effects.play(use.level(), effect, player.getBoundingBox().getCenter()));
+        playDuring(use);
         type(power).start(use);
         MinecraftForge.EVENT_BUS.post(new PowerEvent.Used(use));
         return UseResult.DONE;
@@ -215,6 +217,7 @@ public final class Powers {
                     stop(use, StopReason.COST);
                     return;
                 }
+                playDuring(use);
             }
             if (!type(power).tick(use)) {
                 stop(use, StopReason.OVER);
@@ -227,9 +230,15 @@ public final class Powers {
             return false;
         }
         startCooldown(use);
+        use.power().effects().during().ifPresent(effect -> Effects.stop(use.player(), effect));
         type(use.power()).stop(use, reason);
         MinecraftForge.EVENT_BUS.post(new PowerEvent.Stopped(use, reason));
         return true;
+    }
+
+    /** A little more than the second until the next time. Again each second, so that who has just come sees it too. */
+    private static void playDuring(PowerUse use) {
+        use.power().effects().during().ifPresent(effect -> Effects.follow(use.player(), effect, 25));
     }
 
     private static void startCooldown(PowerUse use) {

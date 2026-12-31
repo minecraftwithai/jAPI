@@ -1,6 +1,8 @@
 package io.github.minecraftwithai.japi.testmod;
 
 import static io.github.minecraftwithai.japi.testmod.TestMod.*;
+import static io.github.minecraftwithai.japi.testmod.TestPlayers.learned;
+import static io.github.minecraftwithai.japi.testmod.TestPlayers.run;
 
 import com.mojang.logging.LogUtils;
 import io.github.minecraftwithai.japi.api.Combat;
@@ -14,22 +16,29 @@ import io.github.minecraftwithai.japi.api.Progression;
 import io.github.minecraftwithai.japi.api.ReserveView;
 import io.github.minecraftwithai.japi.api.Reserves;
 import io.github.minecraftwithai.japi.api.Stat;
+import io.github.minecraftwithai.japi.api.Trees;
 import io.github.minecraftwithai.japi.client.ClientData;
 import io.github.minecraftwithai.japi.client.PowerKeys;
+import io.github.minecraftwithai.japi.client.effect.EffectPlayer;
+import io.github.minecraftwithai.japi.client.gui.TreeScreen;
 import io.github.minecraftwithai.japi.data.Definitions;
+import io.github.minecraftwithai.japi.data.GuiScreen.Rect;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.tutorial.TutorialSteps;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
@@ -50,6 +59,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 /**
@@ -62,7 +72,9 @@ final class ClientSelfTest {
     private static final boolean ON = Boolean.getBoolean("japi.selftest");
     private static final String WORLD = "japi_selftest_" + System.currentTimeMillis();
     private static final List<ResourceLocation> ORDER = List.of(BREWS, SPELLS, SHAPES);
-    private static final long PATIENCE = 90_000;
+    private static final long PATIENCE = 45_000;
+    /** Fewer than in a burst of the file. */
+    private static final int SPARKS = 8;
 
     private record Step(String name, Runnable action, BooleanSupplier done) {
     }
@@ -74,13 +86,16 @@ final class ClientSelfTest {
     private static long started;
     private static LocalPlayer before;
     private static Definitions oldDefinitions;
+    private static Screen oldScreen;
+    private static int oldParticles;
 
     private ClientSelfTest() {
     }
 
     static {
         Minecraft game = Minecraft.getInstance();
-        step("the title screen", () -> { }, () -> game.screen instanceof TitleScreen && game.getOverlay() == null);
+        // Whoever is at the computer may be in another window.
+        step("the title screen", () -> game.options.pauseOnLostFocus = false, () -> game.screen instanceof TitleScreen && game.getOverlay() == null);
         step("a new world, with the data and no path", ClientSelfTest::createWorld,
                 () -> playing() && ClientData.definitions().paths().size() == 2 && Progression.paths(game.player).isEmpty());
         step("entering a path", server(player -> Progression.enter(player, MAGE, ORDER)),
@@ -126,6 +141,74 @@ final class ClientSelfTest {
         }, () -> Powers.selected(game.player, MAGE).equals(Optional.of(SMOKE)));
         step("holding the key keeps it on", () -> press(PowerKeys.USE), after(30, () -> Powers.isOn(game.player, SMOKE)));
         step("letting it go ends it", () -> letGo(PowerKeys.USE), () -> !Powers.isOn(game.player, SMOKE));
+        step("the key opens the tree, to read", () -> {
+            press(PowerKeys.TREE);
+            letGo(PowerKeys.TREE);
+        }, () -> game.screen instanceof TreeScreen tree && SPELLS.equals(tree.mastery()) && tree.placeOf(FIREBALL).isPresent());
+        step("a picture of the tree", () -> picture("tree"), after(5, () -> true));
+        step("a click shows what a node is", () -> clickNode(LEVITATE), after(5, () -> LEVITATE.equals(tree().selected())));
+        step("a picture of a node to read", () -> picture("tree_read"), after(5, () -> true));
+        step("nothing can be changed there", ClientSelfTest::clickButton, after(20, () -> Nodes.works(game.player, LEVITATE)));
+        step("the server opens it to change", () -> {
+            oldScreen = game.screen;
+            server(player -> {
+                player.getInventory().add(new ItemStack(Items.BLAZE_POWDER, 2));
+                Trees.openToChange(player, MAGE, who -> true);
+            }).run();
+        }, () -> game.screen != oldScreen && game.screen instanceof TreeScreen tree && tree.placeOf(FIREBALL).isPresent()
+                && game.player.getInventory().countItem(Items.BLAZE_POWDER) == 2);
+        step("a node with something missing", () -> clickNode(FIREBALL), after(5, () -> FIREBALL.equals(tree().selected())));
+        step("a picture of what is missing", () -> picture("tree_missing"), after(5, () -> true));
+        step("its button does nothing", ClientSelfTest::clickButton, after(20, () -> !learned(game.player, FIREBALL)));
+        step("the rest of the catalyst", server(player -> player.getInventory().add(new ItemStack(Items.PAPER))),
+                after(3, () -> Nodes.missing(game.player, FIREBALL).isEmpty()));
+        step("a picture of the button", () -> picture("tree_learn"), after(5, () -> true));
+        step("the button learns it", ClientSelfTest::clickButton, () -> learned(game.player, FIREBALL));
+        step("a picture with the bar full", () -> picture("tree_full"), after(5, () -> true));
+        step("collecting another one", () -> {
+            // Out of the text of the first node, which may be over the other.
+            tree().keyPressed(GLFW.GLFW_KEY_TAB, 0, 0);
+            tree().keyPressed(GLFW.GLFW_KEY_TAB, 0, 0);
+            tree().keyPressed(GLFW.GLFW_KEY_TAB, 0, 0);
+        }, after(5, () -> SPELLS.equals(tree().mastery()) && tree().selected() == null));
+        step("the node to collect", () -> clickNode(LEVITATE), after(5, () -> LEVITATE.equals(tree().selected())));
+        step("the button collects it", ClientSelfTest::clickButton, () -> !Nodes.works(game.player, LEVITATE));
+        step("the button changes", () -> { }, after(3, () -> true));
+        step("and prepares it again", ClientSelfTest::clickButton, () -> Nodes.works(game.player, LEVITATE));
+        step("only once a day", ClientSelfTest::clickButton, after(20, () -> Nodes.works(game.player, LEVITATE)));
+        step("a picture of the answer", () -> picture("tree_answer"), after(5, () -> true));
+        step("dragging and coming closer", () -> {
+            tree().keyPressed(GLFW.GLFW_KEY_TAB, 0, 0);
+            tree().keyPressed(GLFW.GLFW_KEY_TAB, 0, 0);
+            tree().keyPressed(GLFW.GLFW_KEY_TAB, 0, 0);
+        }, after(5, () -> tree().selected() == null));
+        step("the wheel", () -> {
+            Rect node = tree().placeOf(FIREBALL).orElseThrow();
+            tree().mouseScrolled(node.centerX(), node.centerY(), 1);
+        }, after(5, () -> tree().placeOf(FIREBALL).orElseThrow().width() == 52));
+        step("a picture of it closer", () -> picture("tree_closer"), after(5, () -> true));
+        step("a click on another tab", () -> {
+            Rect tab = tree().placeOf("tab_2").orElseThrow();
+            game.screen.mouseClicked(tab.centerX(), tab.y() + 6, GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        }, after(5, () -> BREWS.equals(tree().mastery())));
+        step("a picture of the other tab", () -> picture("tree_tab"), after(5, () -> true));
+        step("the key closes it", () -> tree().keyPressed(PowerKeys.TREE.getKey().getValue(), 0, 0), () -> game.screen == null);
+        step("an effect in a place", () -> sparks("~ ~1 ~"),
+                () -> particles() >= oldParticles + SPARKS);
+        step("an effect while a power is on", () -> {
+            game.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            server(player -> {
+                Cooldowns.clearAll(player);
+                Powers.use(player, LEVITATE);
+            }).run();
+        }, after(60, () -> EffectPlayer.isOn(game.player, id("halo"))));
+        step("a picture of the effect", () -> picture("effect_halo"), after(5, () -> true));
+        step("it ends with the power", server(player -> Powers.stop(player, LEVITATE)), () -> !EffectPlayer.isOn(game.player, id("halo")));
+        step("its particles go away", () -> { }, after(30, () -> true));
+        step("the burst again", () -> sparks("~ ~1.2 ~"),
+                () -> particles() >= oldParticles + SPARKS);
+        step("a picture of the burst", () -> picture("effect_sparks"), after(5, () -> true));
+        step("the camera again", () -> game.options.setCameraType(CameraType.FIRST_PERSON), () -> true);
         step("the smith, with the screen of its mod", server(player -> {
             Progression.enter(player, SMITH);
             Progression.setLevel(player, FORGE, 3);
@@ -218,6 +301,33 @@ final class ClientSelfTest {
 
     private static void step(String name, Runnable action, BooleanSupplier done) {
         STEPS.add(new Step(name, action, done));
+    }
+
+    private static TreeScreen tree() {
+        return (TreeScreen) Objects.requireNonNull(Minecraft.getInstance().screen);
+    }
+
+    private static void clickNode(ResourceLocation node) {
+        click(tree().placeOf(node).orElseThrow());
+    }
+
+    private static void clickButton() {
+        tree().detailsButton().ifPresent(ClientSelfTest::click);
+    }
+
+    private static void click(Rect place) {
+        tree().mouseClicked(place.centerX(), place.centerY(), GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        tree().mouseReleased(place.centerX(), place.centerY(), GLFW.GLFW_MOUSE_BUTTON_LEFT);
+    }
+
+    private static void sparks(String where) {
+        oldParticles = particles();
+        server(player -> run(player, "execute at @p positioned " + where + " run japi effect japi_test:sparks")).run();
+    }
+
+    /** Those of the game too: a few of them come and go by themselves. */
+    private static int particles() {
+        return Integer.parseInt(Minecraft.getInstance().particleEngine.countParticles());
     }
 
     private static boolean playing() {

@@ -1,1 +1,14 @@
-{ "caps": [20, 14, 7], "curve": { "base": 100, "growth": 1.1 } }
+{
+  "caps": [
+    20,
+    14,
+    7
+  ],
+  "curve": {
+    "base": 100,
+    "growth": 1.1
+  },
+  "icon": {
+    "item": "minecraft:brewing_stand"
+  }
+}

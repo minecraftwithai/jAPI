@@ -8,6 +8,8 @@ import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 /** One use of a power. For one that goes on, it is the same object from the start to the end. */
 public final class PowerUse {
@@ -84,6 +86,16 @@ public final class PowerUse {
     /** Tells the cost which thing of a keyed reserve it takes from. */
     public void forKey(ResourceLocation key) {
         context = context.forKey(key);
+    }
+
+    /** Plays the effect of the file for what it hit. A file with no {@code effects.hit} plays nothing. */
+    public void hit(Vec3 where) {
+        power.effects().hit().ifPresent(effect -> Effects.play(level(), effect, where));
+    }
+
+    /** The same, on the middle of someone. */
+    public void hit(Entity who) {
+        hit(who.getBoundingBox().getCenter());
     }
 
     NodeDefinition definition() {

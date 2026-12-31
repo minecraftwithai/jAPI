@@ -2,6 +2,7 @@ package io.github.minecraftwithai.japi.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.minecraftwithai.japi.api.Powers;
+import io.github.minecraftwithai.japi.client.gui.TreeScreen;
 import io.github.minecraftwithai.japi.data.PathDefinition;
 import io.github.minecraftwithai.japi.network.BarMessage;
 import io.github.minecraftwithai.japi.network.BarMessage.Action;
@@ -13,7 +14,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
@@ -24,6 +27,7 @@ public final class PowerKeys {
     public static final KeyMapping PREVIOUS = key("previous", GLFW.GLFW_KEY_UP);
     public static final KeyMapping NEXT = key("next", GLFW.GLFW_KEY_DOWN);
     public static final KeyMapping PATH = key("path", GLFW.GLFW_KEY_RIGHT);
+    public static final KeyMapping TREE = key("tree", GLFW.GLFW_KEY_K);
     /** One for each place of the bar, for who wants it. */
     public static final List<KeyMapping> SLOTS = new ArrayList<>();
     /** What each key that is down began. */
@@ -43,7 +47,7 @@ public final class PowerKeys {
     }
 
     static List<KeyMapping> all() {
-        List<KeyMapping> all = new ArrayList<>(List.of(USE, PREVIOUS, NEXT, PATH));
+        List<KeyMapping> all = new ArrayList<>(List.of(USE, PREVIOUS, NEXT, PATH, TREE));
         all.addAll(SLOTS);
         return all;
     }
@@ -61,6 +65,9 @@ public final class PowerKeys {
             JapiNetwork.sendToServer(new BarMessage(Action.RELEASE, held.getValue(), 0));
             return true;
         });
+        if (pressed(TREE)) {
+            openTree(player);
+        }
         ResourceLocation path = Powers.shownPath(player).orElse(null);
         if (path == null) {
             all().forEach(PowerKeys::pressed);
@@ -81,6 +88,13 @@ public final class PowerKeys {
         for (int slot = 0; slot < SLOTS.size(); slot++) {
             use(SLOTS.get(slot), slot < bar.size() ? bar.get(slot) : Optional.empty());
         }
+    }
+
+    /** The tree needs nothing in the hand: only what is done with it may be of a place. */
+    private static void openTree(LocalPlayer player) {
+        ClientData.player().bars().shown(ClientData.definitions(), path -> true).ifPresentOrElse(
+                path -> Minecraft.getInstance().setScreen(new TreeScreen(path.id(), path.treeAnywhere())),
+                () -> player.displayClientMessage(Component.translatable("japi.tree.no_path"), true));
     }
 
     private static void use(KeyMapping key, Optional<ResourceLocation> node) {

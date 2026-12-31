@@ -1,6 +1,7 @@
 package io.github.minecraftwithai.japi.client;
 
 import io.github.minecraftwithai.japi.JapiMod;
+import io.github.minecraftwithai.japi.client.effect.EffectPlayer;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -17,6 +18,7 @@ final class ClientEvents {
     static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientData.clear();
         PowerKeys.forget();
+        EffectPlayer.clear();
     }
 
     /** The server does not send each tick of a cooldown. */
@@ -25,6 +27,7 @@ final class ClientEvents {
         Minecraft game = Minecraft.getInstance();
         if (event.phase == TickEvent.Phase.END && game.level != null && !game.isPaused()) {
             ClientData.player().timers().tick();
+            EffectPlayer.tick();
             if (game.player != null) {
                 PowerKeys.tick(game.player);
             }

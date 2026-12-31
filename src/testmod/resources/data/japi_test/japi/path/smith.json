@@ -2,5 +2,6 @@
   "masteries": [
     "japi_test:forge"
   ],
-  "bar": "japi_test:forge_bar"
+  "bar": "japi_test:forge_bar",
+  "tree_anywhere": true
 }

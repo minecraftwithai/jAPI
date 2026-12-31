@@ -56,8 +56,10 @@ final class TestPowers {
 
         @Override
         public void start(PowerUse use) {
-            target(use).ifPresent(found ->
-                    found.hurt(use.player().damageSources().indirectMagic(use.player(), use.player()), (float) use.value("strength", 1)));
+            target(use).ifPresent(found -> {
+                found.hurt(use.player().damageSources().indirectMagic(use.player(), use.player()), (float) use.value("strength", 1));
+                use.hit(found);
+            });
         }
     }
 
