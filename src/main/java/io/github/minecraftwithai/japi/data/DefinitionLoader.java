@@ -43,7 +43,8 @@ public final class DefinitionLoader extends SimplePreparableReloadListener<Defin
                 read.reserves().size(), read.powers().size(), read.nodes().size());
     }
 
-    private static Map<ResourceLocation, JsonElement> files(ResourceManager manager, String folder) {
+    /** Every JSON of a folder of the data packs, by its id. */
+    public static Map<ResourceLocation, JsonElement> files(ResourceManager manager, String folder) {
         FileToIdConverter converter = FileToIdConverter.json(folder);
         Map<ResourceLocation, JsonElement> files = new HashMap<>();
         for (Map.Entry<ResourceLocation, Resource> file : converter.listMatchingResources(manager).entrySet()) {

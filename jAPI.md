@@ -256,6 +256,7 @@ data/<mod>/japi/
   journal/     registros
   set/         conjuntos de equipamento
   place/       lugares com memória
+  biome/       onde um bioma do mod nasce
 ```
 
 Um nó (**já funciona**):
@@ -502,14 +503,41 @@ Em primeira pessoa, o jogo esconde o braço de quem segura um item. Para mostrar
 - O braço e o item baixam na troca de item e se movem juntos no golpe.
 - Em terceira pessoa nada muda.
 
-## 17. O que não entra na jAPI
+## 17. Biomas no mundo
 
-- Itens, blocos, mobs, biomas, estruturas e receitas.
+**Já funciona.** O Minecraft não tem um arquivo para pôr o bioma de um mod no mundo normal. A jAPI tem.
+
+O bioma em si é do mod, no arquivo comum do jogo (`data/<mod>/worldgen/biome/<nome>.json`): cores, plantas e bichos. Outro arquivo, em `data/<mod>/japi/biome/<nome>.json`, diz onde ele nasce:
+
+```json
+{
+  "biome": "magi:creatures_grove",
+  "inside": ["minecraft:flower_forest"],
+  "where": { "humidity": [-1, -0.6] }
+}
+```
+
+| Campo | O que diz | Se faltar |
+|---|---|---|
+| `biome` | O bioma novo | Obrigatório |
+| `inside` | Os biomas que cedem o lugar | Obrigatório |
+| `where` | A parte do clima deles que ele ocupa, de -2 a 2 em cada medida: `temperature`, `humidity`, `continentalness`, `erosion`, `depth` e `weirdness` | Ele ocupa esses biomas inteiros |
+| `world` | A lista de biomas do mundo | `minecraft:overworld`, que vale também para os mundos ampliado e de biomas grandes |
+
+- Quanto menor a faixa, mais raro e menor o bioma. Uma ponta do clima, como a umidade mais baixa, fica no miolo do bioma que cede.
+- O jogo escolhe o bioma como sempre, e só então o novo entra no lugar. Nada muda fora da faixa: um teste compara 20 mil climas com a lista do jogo.
+- Vale ao abrir o mundo. O que já foi explorado não muda.
+- O mundo não guarda nada disso. Sem o mod, ele abre, e o bioma vira planície.
+- Dois biomas na mesma faixa: fica o primeiro na ordem dos nomes dos arquivos.
+
+## 18. O que não entra na jAPI
+
+- Itens, blocos, mobs, estruturas e receitas. Os biomas também são do mod: a jAPI só os põe no mundo.
 - A arte e os sons dos poderes. Ela lê e toca os arquivos do mod, e traz só peças simples para testes.
 - Caldeirão, fermentação e regras de um ofício.
 - Comportamento de mobs, fora o humor dos lugares.
 
-## 18. Teste com um segundo mod
+## 19. Teste com um segundo mod
 
 Para garantir que nada ficou preso ao Magi, a jAPI é testada também com um mod mínimo: um **ferreiro** com uma maestria só, sem posições, reserva de *calor* que enche ao usar, três nós e nenhum catalisador. Se ele precisar de algo que só o Magi tem, a regra está no lugar errado.
 

@@ -11,6 +11,7 @@ O projeto inteiro está em [jAPI.md](jAPI.md). O primeiro mod a usá-la é o [Ma
 - **Etapa 3:** nós da árvore, pontos, aprender com catalisador, preparar e recolher.
 - **Etapa 4:** poderes (instantâneo, contínuo e liga e desliga), barra na tela e atalhos.
 - **Etapa 5:** tela da árvore e efeitos de partícula por arquivo.
+- **Biomas no mundo:** um arquivo diz onde o bioma de um mod nasce.
 
 Tudo fica salvo no jogador e chega ao cliente.
 
@@ -78,6 +79,12 @@ static void onModifiers(GatherModifiersEvent event) {
 ```
 
 Para a mão do jogador aparecer segurando um item em primeira pessoa, basta listar o item em `data/japi/tags/items/shown_hand.json` (seção 16 do [jAPI.md](jAPI.md)).
+
+Um bioma do mod nasce no mundo normal por um arquivo em `data/<mod>/japi/biome/`, sem precisar de outro mod (seção 17 do [jAPI.md](jAPI.md)):
+
+```json
+{ "biome": "meumod:bosque", "inside": ["minecraft:flower_forest"], "where": { "humidity": [-1, -0.6] } }
+```
 
 Avisos, no barramento do Forge: `PathEvent.Entering` (pode cancelar), `Entered`, `Left` e `Reordered`; `MasteryLevelEvent`; `ReserveEvent.Exhausted` e `Rested`; `NodeEvent.Learning` (pode cancelar), `Discovered`, `Learned`, `Prepared` e `Collected`; `PowerEvent.Using` (pode cancelar), `Used` e `Stopped`; `GatherModifiersEvent`; no cliente, `FillScreenEvent`.
 
