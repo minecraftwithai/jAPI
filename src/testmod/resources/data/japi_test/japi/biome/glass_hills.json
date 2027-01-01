@@ -1,0 +1,5 @@
+{
+  "biome": "japi_test:glass_hills",
+  "inside": ["minecraft:plains"],
+  "where": { "humidity": [-1, -0.2], "weirdness": [-2, 0] }
+}

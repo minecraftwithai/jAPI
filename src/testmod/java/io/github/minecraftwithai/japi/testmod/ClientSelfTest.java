@@ -41,7 +41,11 @@ import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -53,6 +57,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraftforge.api.distmarker.Dist;
@@ -265,6 +271,7 @@ final class ClientSelfTest {
             }
             return playing() && game.player != before && !game.player.isDeadOrDying() && view().activeLevel() == 14;
         });
+        walksIn("a new world");
         step("another dimension", server(player -> player.teleportTo(player.server.getLevel(Level.END), 0, 80, 0, 0, 0)),
                 () -> playing() && game.level.dimension() == Level.END && view().activeLevel() == 14);
         step("leaving the world forgets it", () -> {
@@ -275,10 +282,25 @@ final class ClientSelfTest {
                 () -> playing() && Progression.order(game.player, MAGE).equals(ORDER) && view().storedLevel() == 18
                         && Reserves.get(game.player, MANA).isPresent() && Nodes.works(game.player, LEVITATE)
                         && Powers.selected(game.player, MAGE).equals(Optional.of(SMOKE)));
+        walksIn("an old world");
         step("leaving the paths", server(player -> {
             Progression.leave(player, MAGE);
             Progression.leave(player, SMITH);
         }), () -> Progression.paths(game.player).isEmpty() && view().storedLevel() == 18 && view().activeLevel() == 0);
+    }
+
+    /** To the biome of the test, in the land that the game makes: each time to another place. */
+    private static void walksIn(String world) {
+        ResourceKey<Biome> hills = ResourceKey.create(Registries.BIOME, id("glass_hills"));
+        int far = world.contains("new") ? 0 : 4000;
+        step("the biome of the mod in " + world, server(player -> {
+            ServerLevel level = player.server.overworld();
+            BlockPos place = level.findClosestBiome3d(biome -> biome.is(hills), new BlockPos(far, 70, far), 6400, 32, 64).getFirst();
+            level.getChunk(place);
+            int height = level.getHeight(Heightmap.Types.MOTION_BLOCKING, place.getX(), place.getZ());
+            player.teleportTo(level, place.getX() + 0.5, height, place.getZ() + 0.5, 0, 10);
+        }), after(60, () -> playing() && Minecraft.getInstance().level.getBiome(Minecraft.getInstance().player.blockPosition()).is(hills)));
+        step("a picture of it in " + world, () -> picture("biome_" + world.replace(' ', '_')), after(5, () -> true));
     }
 
     @SubscribeEvent
